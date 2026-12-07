@@ -32,38 +32,32 @@ public class JuegoService
 {
     private const int CostoViaje = 10;
 
-    private static readonly ZonaInfo[] MapaAlfa =
+    private static readonly ZonaInfo[,] MapaAlfa =
     {
-        new("Base central", TipoZona.Base),
-        new("Pasaje norte", TipoZona.Vacia),
-        new("Sala vacía", TipoZona.Vacia),
-        new("Pasaje oeste", TipoZona.Vacia),
-        new("Depósito de energía", TipoZona.Recurso),
-        new("Pasaje este", TipoZona.Vacia),
-        new("Cámara en ruinas", TipoZona.Vacia),
-        new("Anomalía central", TipoZona.Anomalia),
-        new("Pasaje sur", TipoZona.Vacia)
+        { new("Base central", TipoZona.Base), new("Pasaje norte", TipoZona.Vacia), new("Sala vacía", TipoZona.Vacia) },
+        { new("Pasaje oeste", TipoZona.Vacia), new("Depósito de energía", TipoZona.Recurso), new("Pasaje este", TipoZona.Vacia) },
+        { new("Cámara en ruinas", TipoZona.Vacia), new("Anomalía central", TipoZona.Anomalia), new("Pasaje sur", TipoZona.Vacia) }
     };
 
-    private static readonly ZonaInfo[] MapaBeta =
+    private static readonly ZonaInfo[,] MapaBeta =
     {
-        new("Base central", TipoZona.Base),
-        new("Anomalía norte", TipoZona.Anomalia),
-        new("Pasaje superior", TipoZona.Vacia),
-        new("Galería oeste", TipoZona.Vacia),
-        new("Cámara vacía", TipoZona.Vacia),
-        new("Depósito de energía", TipoZona.Recurso),
-        new("Anomalía oeste", TipoZona.Anomalia),
-        new("Pasaje inferior", TipoZona.Vacia),
-        new("Anomalía este", TipoZona.Anomalia)
+        { new("Base central", TipoZona.Base), new("Anomalía norte", TipoZona.Anomalia), new("Pasaje superior", TipoZona.Vacia) },
+        { new("Galería oeste", TipoZona.Vacia), new("Cámara vacía", TipoZona.Vacia), new("Depósito de energía", TipoZona.Recurso) },
+        { new("Anomalía oeste", TipoZona.Anomalia), new("Pasaje inferior", TipoZona.Vacia), new("Anomalía este", TipoZona.Anomalia) }
     };
+
+    private static readonly ZonaInfo[] MapaAlfaLineal = Aplanar(MapaAlfa);
+    private static readonly ZonaInfo[] MapaBetaLineal = Aplanar(MapaBeta);
 
     public Partida Partida { get; }
     public Explorador Cadete => Partida.Cadete;
     public bool CampanaCompletada => Partida.CampanaCompletada;
     public Mision? MisionActual => CampanaCompletada ? null : Partida.MisionActual;
 
-    public ZonaInfo[] MapaActual => Cadete.RealidadActual == "Beta" ? MapaBeta : MapaAlfa;
+    private ZonaInfo[,] MatrizActual => Cadete.RealidadActual == "Beta" ? MapaBeta : MapaAlfa;
+
+    // Vista lineal de compatibilidad para la interfaz; las reglas consultan la matriz 3x3.
+    public ZonaInfo[] MapaActual => Cadete.RealidadActual == "Beta" ? MapaBetaLineal : MapaAlfaLineal;
 
     public JuegoService(Partida partida)
     {
@@ -88,7 +82,7 @@ public class JuegoService
         if (CampanaCompletada)
             return new(false, "La campaña terminó. Puedes iniciar una nueva partida.");
 
-        if (destino < 0 || destino >= MapaActual.Length)
+        if (destino < 0 || destino >= MatrizActual.GetLength(0) * MatrizActual.GetLength(1))
             return new(false, "El sector seleccionado no existe.");
 
         if (destino == Partida.PosicionActual)
@@ -104,7 +98,7 @@ public class JuegoService
         Partida.ZonasVisitadas[destino] = true;
 
         Mision mision = Partida.MisionActual;
-        ZonaInfo zona = MapaActual[destino];
+        ZonaInfo zona = MatrizActual[destino / 3, destino % 3];
 
         if (mision.RequiereVisitaObjetivo && Cadete.RealidadActual == mision.RealidadObjetivo &&
             destino == mision.SectorObjetivo)
@@ -154,7 +148,7 @@ public class JuegoService
         int posicion = Partida.PosicionActual;
         Mision mision = Partida.MisionActual;
 
-        if (MapaActual[posicion].Tipo != TipoZona.Anomalia)
+        if (MatrizActual[posicion / 3, posicion % 3].Tipo != TipoZona.Anomalia)
             return new(false, "Primero debes viajar a un sector que contenga una anomalía.");
 
         if (Partida.ZonasExploradas[posicion])
@@ -285,4 +279,16 @@ public class JuegoService
         int filaDestino = destino / 3, columnaDestino = destino % 3;
         return Math.Abs(filaOrigen - filaDestino) + Math.Abs(columnaOrigen - columnaDestino) == 1;
     }
+
+    private static ZonaInfo[] Aplanar(ZonaInfo[,] matriz)
+    {
+        ZonaInfo[] resultado = new ZonaInfo[matriz.Length];
+        for (int fila = 0; fila < matriz.GetLength(0); fila++)
+        {
+            for (int columna = 0; columna < matriz.GetLength(1); columna++)
+                resultado[fila * matriz.GetLength(1) + columna] = matriz[fila, columna];
+        }
+        return resultado;
+    }
 }
+

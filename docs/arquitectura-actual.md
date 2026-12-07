@@ -1,33 +1,44 @@
-# Arquitectura y evolución actual de NEXUS
+# Arquitectura actual de NEXUS
 
-## 1. Código de partida
+## Revisión realizada
 
-La primera versión documentada en H3 era una aplicación de consola en C#. Incluía las clases `Explorador` y `Mision` y una demostración coordinada desde `Program.Main`. El repositorio conserva el archivo `program-cs` como referencia del prototipo gráfico inicial que se preparó después.
+La solución `NEXUS.sln` contiene cuatro proyectos: `NEXUS.Core`, `NEXUS.WinForms`, `NEXUS.Iris` y `tests/NEXUS.Tests`.
 
-## 2. Prototipo gráfico anterior
+La antigua versión de consola del Hito 2 no está contenida en esta revisión. El archivo raíz `program-cs` no tiene extensión de proyecto y es un prototipo gráfico monolítico anterior; no se usa como entrada de la solución. Por eso no se atribuyen clases o funciones históricas que el código no permita comprobar.
 
-El archivo `program-cs` contiene una ventana única con mapa de nueve sectores, realidades Alfa y Beta, energía, estabilidad, análisis de anomalías, una misión inicial, mensajes de IRIS y guardado JSON en un único archivo.
+## Componentes y responsabilidades
 
-Sus límites principales eran:
+| Componente | Responsabilidad actual |
+|---|---|
+| `NEXUS.Core/Models` | Cadete, misión, partida, inventario y progreso de mapas. |
+| `NEXUS.Core/Services/JuegoService.cs` | Reglas de viaje, energía, análisis, purga, portal, objetos y campaña. Los mapas están almacenados como matrices 3×3 y se proyectan a vista lineal para compatibilidad. |
+| `NEXUS.Core/Services/CampanaService.cs` | Crea las cinco misiones iniciales. |
+| `NEXUS.WinForms/Forms/FormularioPrincipal.cs` | Menú y navegación por exploración, misiones, inventario y configuración SQL. |
+| `NEXUS.WinForms/Controls/MapaExploracionControl.cs` | Dibujo vectorial isométrico, animación y entrada por teclado/ratón. |
+| `NEXUS.WinForms/Data/GuardadoLocal.cs` | Tres ranuras JSON y carga compatible con datos anteriores. |
+| `NEXUS.WinForms/Data/SqlServerRepository.cs` | Operaciones SQL parametrizadas, resumen, carga, borrado y transacción de guardado. |
+| `NEXUS.Iris` | Consola de red; convierte comandos en llamadas a `JuegoService` y responde mediante mensajes JSON por TCP. |
+| `database/01-esquema.sql` | Cinco tablas relacionadas y restricciones de integridad. |
 
-- Todas las clases y controles estaban en un mismo archivo.
-- Solo existía una ranura local.
-- La misión no formaba una campaña.
-- El mapa no separaba por completo la progresión de cada realidad.
-- La base de datos SQL Server no estaba conectada.
+## Relaciones de ejecución
 
-## 3. Solución organizada actual
+```mermaid
+flowchart LR
+    UI[Windows Forms] --> CORE[NEXUS.Core: modelos y reglas]
+    CLI[Cliente NEXUS A] -->|TCP + JSON por línea| SRV[Servidor NEXUS B]
+    SRV --> CORE
+    UI --> LOCAL[GuardadoLocal, JSON]
+    UI --> SQL[SqlServerRepository, SQL Server]
+    CORE --> TESTS[Verificaciones de reglas]
+```
 
-La solución `NEXUS.sln` contiene el proyecto `NEXUS.WinForms` y el proyecto de pruebas `NEXUS.Tests`. El proyecto se dirige a `net8.0-windows`.
+## Estado y límites
 
-El código se separó en carpetas `Models`, `Services`, `Forms` y `Data`. La nueva interfaz incorpora menú principal, tres ranuras, campaña inicial de cinco misiones, inventario y guardado local.
-
-## 4. Datos y persistencia
-
-El guardado local usa JSON en la carpeta de datos de usuario de Windows. El sistema puede leer los campos principales del guardado del prototipo anterior y convertirlos al nuevo formato de campaña.
-
-SQL Server se prepara por separado con el script de `database/01-esquema.sql` y `SqlServerRepository`. Para conectarlo hace falta configurar la variable de entorno indicada en `database/README.md`.
-
-## 5. Validación
-
-La compilación y las pruebas se ejecutan mediante el flujo de GitHub Actions. Esto permite detectar errores de compilación y de reglas básicas cada vez que se modifica el repositorio. Las pruebas no sustituyen la revisión manual de la interfaz en Windows.
+- El juego tiene una campaña inicial de cinco misiones, inventario, dos realidades y progreso independiente por mapa.
+- La interfaz conserva una versión de escritorio Windows Forms. El mapa isométrico es una proyección 2.5D dibujada con GDI+; no usa un motor 3D.
+- `VentanaMdiNexus` abre paneles hijos para estado y campaña. `VentanaEstadoNexus` y `VentanaMisionesNexus` implementan `IPanelNexus`; el padre consulta `ActiveMdiChild` por la interfaz y accede a `Titulo` y `Actualizar`.
+- La vista principal del juego sigue usando pestañas; MDI es un centro complementario de inspección. Los controles heredan de `Form`, `Control` y `Button`, y sobrescriben `OnPaint` donde corresponde.
+- SQL Server depende de una instancia disponible y de la variable de entorno `NEXUS_SQLSERVER_CONNECTION`. Sin ella, sigue disponible el almacenamiento local JSON.
+- IRIS acepta conexiones de una en una; el estado compartido vive en memoria del servidor y no se guarda desde el proyecto de red.
+- La ventana principal del juego usa pestañas. La opción **Ventanas MDI** abre un centro complementario con estado y misiones; ambos paneles implementan `IPanelNexus`, y el formulario padre los actualiza mediante la interfaz.
+- La clonación limpia y las pruebas con dos computadoras/SQL Server deben quedar respaldadas por capturas reales del estudiante.

@@ -1,40 +1,44 @@
-# Análisis técnico
+# Análisis técnico de NEXUS
 
-## 1. Tecnologías evaluadas
+## Alternativas evaluadas
 
-**Windows Forms:** es la opción propuesta porque la actividad pide una aplicación de escritorio y permite crear ventanas con controles como botones, etiquetas, listas y paneles. Para NEXUS es suficiente; no se necesita una interfaz 3D.
+| Necesidad | Alternativa | Ventaja | Límite | Decisión |
+|---|---|---|---|---|
+| Interfaz de escritorio | Windows Forms | Compatible con el requisito del curso y controles disponibles en Visual Studio. | Diseñado para Windows. | Mantenerlo para la entrega H4. |
+| Interfaz | WPF | Más opciones declarativas y de estilos. | Requiere otra estructura de presentación y no aporta una necesidad funcional actual. | No cambiar de tecnología en esta versión. |
+| Mundo visual | Motor 3D | Escenas y cámara tridimensional completas. | Añade motor, dependencias y un cambio de alcance; no es requerido para el mapa 2D matricial de la actividad. | Usar una representación isométrica vectorial 2.5D dentro de WinForms. |
+| Datos | SQL Server con ADO.NET | Control explícito de tablas, claves, parámetros y transacciones. | Hay que mantener comandos SQL y configurar una instancia. | Usar `Microsoft.Data.SqlClient` en `SqlServerRepository`. |
+| Datos | Entity Framework Core | Mapeo de entidades y consultas a través del ORM. | Introduce configuración y mapeo adicionales para un proyecto con cinco tablas pequeñas. | Dejarlo como alternativa futura, no mezclarlo con el repositorio actual. |
+| Compartir reglas | Lógica dentro del formulario | Inicio rápido para prototipos. | Consola, interfaz y datos terminarían con reglas duplicadas. | Compartir modelos y servicios mediante `NEXUS.Core`. |
 
-**WPF:** también permite crear aplicaciones gráficas para Windows y ofrece más opciones de presentación, pero agrega conceptos que no son necesarios para la primera versión del juego. Por eso no se elige para esta etapa.
+## Arquitectura recomendada e implementada
 
-**SQL Server:** se propone para guardar exploradores, partidas, misiones e inventario. Permite organizar la información en tablas relacionadas.
+El código separa reglas en `NEXUS.Core`, la interfaz en `NEXUS.WinForms`, la comunicación en `NEXUS.Iris` y la persistencia SQL/JSON en `NEXUS.WinForms.Data`. Este orden permite que la consola distribuida use el mismo `JuegoService` que el juego de escritorio.
 
-**Acceso desde C#:** se recomienda usar ADO.NET con `Microsoft.Data.SqlClient` para abrir conexiones y ejecutar consultas. Es una opción directa para un proyecto pequeño. Entity Framework Core podría evaluarse después, pero agrega otra herramienta que no es necesaria para comenzar.
+El flujo de guardado SQL crea una conexión por operación, usa parámetros y agrupa escrituras relacionadas en una transacción. Los perfiles y partidas se filtran por nombre y número de ranura. La cadena de conexión sale de la variable de entorno, no de una constante pública.
 
-## 2. Decisión recomendada
+## Confiabilidad y límites
 
-La propuesta será C# con Windows Forms para la interfaz y SQL Server para la persistencia. La lógica se mantendrá en clases como `Explorador` y `Mision`, y el acceso a datos estará separado en clases propias. Así será más fácil cambiar una pantalla sin modificar las reglas del juego.
+- Las claves primarias identifican registros y las claves foráneas relacionan progreso e inventario con su partida.
+- Las restricciones `CHECK` limitan energía, estabilidad, realidad, ranuras, cantidad y datos JSON.
+- El JSON local permite iniciar el juego cuando SQL Server no está configurado.
+- La sesión de red IRIS es temporal y no comparte todavía el repositorio SQL.
+- La escena isométrica es vectorial y adaptable a DPI. La calidad de pantalla 4K depende del monitor, del escalado de Windows y de la inspección en ese equipo; no se afirma un resultado medido en un monitor 4K.
+- No se ha verificado una instancia SQL Server ni una comunicación de red en dos computadoras de laboratorio en esta revisión.
 
-## 3. Ventajas y límites
+## Verificación de información asistida por IA
 
-| Decisión | Ventaja | Límite |
-|---|---|---|
-| Windows Forms | Controles visuales conocidos y diseño sencillo en Visual Studio. | Está enfocado en aplicaciones de Windows. |
-| SQL Server | Guarda datos relacionados y permite consultarlos después. | Requiere instalar/configurar el motor o disponer de una instancia. |
-| ADO.NET / SqlClient | Acceso directo desde C# y control de las consultas. | Hay que escribir y mantener las consultas. |
-| Separar capas | Evita mezclar botones, reglas y consultas. | Requiere organizar los archivos desde el inicio. |
+La propuesta técnica se contrastó el 6 de diciembre de 2026 con documentación primaria de Microsoft Learn. La guía de WinForms describe la configuración DPI mediante `ApplicationHighDpiMode` y los modos per monitor; la documentación de ADO.NET recomienda separar valores SQL mediante parámetros y relaciona el uso de `SqlTransaction` con el conjunto de comandos; las guías de C# explican herencia, `override`, interfaces y operadores LINQ. La documentación de SQL Server describe el rol de claves primarias/foráneas en integridad.
 
-## 4. Verificación de información consultada con IA
+La IA sirvió para organizar alternativas y redactar el primer análisis. Las decisiones finales se compararon con el código real de `NEXUS.Core`, `NEXUS.WinForms/Data`, el script SQL y las fuentes oficiales. Este contraste confirma cómo se recomienda usar las APIs; no prueba que el equipo del laboratorio tenga SQL Server o que la red esté disponible.
 
-Las sugerencias sobre tecnologías se contrastaron con documentación oficial de Microsoft. La documentación confirma que Windows Forms es un marco para crear 
-interfaces gráficas de escritorio para Windows. Microsoft también identifica `Microsoft.Data.SqlClient` como proveedor de .NET para conectarse y trabajar con SQL Server. La documentación de SQL Server explica el uso de claves primarias y foráneas para identificar registros y relacionar tablas.
+## Fuentes técnicas primarias
 
-La IA se utilizó como apoyo para ordenar y resumir alternativas. Las decisiones finales se compararon con las fuentes oficiales indicadas abajo. No se tomó una respuesta de IA como única prueba.
-
-## 5. Fuentes técnicas
-
-- Microsoft Learn, [Documentación de Windows Forms](https://learn.microsoft.com/dotnet/desktop/winforms/).
-- Microsoft Learn, [Microsoft.Data.SqlClient para SQL Server](https://learn.microsoft.com/sql/connect/ado-net/).
-- Microsoft Learn, [Claves principales y foráneas en SQL Server](https://learn.microsoft.com/sql/relational-databases/tables/primary-and-foreign-key-constraints).
-- GitHub Docs, [Ignorar archivos con .gitignore](https://docs.github.com/en/get-started/git-basics/ignoring-files).
-
-Consulta realizada el 9 de noviembre de 2026.
+- Microsoft Learn, [escalado automático y DPI en Windows Forms](https://learn.microsoft.com/en-us/dotnet/desktop/winforms/automatic-scaling-in-windows-forms).
+- Microsoft Learn, [conexión a un origen de datos con Microsoft.Data.SqlClient](https://learn.microsoft.com/en-us/sql/connect/ado-net/connecting-to-data-source?view=sql-server-ver17).
+- Microsoft Learn, [parámetros de Microsoft.Data.SqlClient](https://learn.microsoft.com/en-us/sql/connect/ado-net/configure-parameters?view=sql-server-ver17).
+- Microsoft Learn, [claves primarias y foráneas de SQL Server](https://learn.microsoft.com/en-us/sql/relational-databases/tables/primary-and-foreign-key-constraints?view=sql-server-ver16).
+- Microsoft Learn, [herencia en C# y miembros virtuales](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/inheritance).
+- Microsoft Learn, [escribir consultas LINQ](https://learn.microsoft.com/en-us/dotnet/csharp/linq/get-started/write-linq-queries).
+- Microsoft Learn, [MDI en Windows Forms](https://learn.microsoft.com/en-us/dotnet/desktop/winforms/advanced/multiple-document-interface-mdi-applications).
+- Microsoft Learn, [hacer Push desde Visual Studio](https://learn.microsoft.com/en-us/visualstudio/version-control/git-push-remote?view=visualstudio).

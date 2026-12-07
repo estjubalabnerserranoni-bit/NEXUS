@@ -1,6 +1,6 @@
 # NEXUS — Exploration / Reality System
 
-Videojuego 2D de exploración dimensional desarrollado en C# con Windows Forms. El jugador controla a un cadete que recorre realidades alternativas, investiga anomalías, recupera recursos y completa misiones con ayuda de IRIS.
+Videojuego de exploración dimensional desarrollado en C# con Windows Forms. El mapa lógico es una matriz 3×3 y se dibuja como una escena vectorial isométrica con volumen, escalable a pantallas de alta resolución. El jugador controla a un cadete que recorre realidades alternativas, investiga anomalías, recupera recursos y completa misiones con ayuda de IRIS.
 
 ## Abrir desde GitHub
 
@@ -30,13 +30,17 @@ NEXUS usa Windows Forms y se ejecuta en Windows. SQL Server no es obligatorio pa
 
 - Menú principal con portal dimensional, estética azul/cian y botones luminosos.
 - Registro del cadete, selección de realidad Alfa/Beta y tres ranuras.
-- Escena 2D alienígena dibujada por código, con planeta, torres, agua, plataformas y rutas holográficas.
+- Escena alienígena vectorial GDI+ con planeta, torres, agua, plataformas y rutas holográficas.
+- Mapa isométrico con plataformas elevadas, perspectiva vectorial y ajuste según DPI y tamaño de ventana.
 - Cadete visible con animación básica de caminata entre sectores.
 - Movimiento con flechas o WASD; también se puede hacer clic en un sector vecino.
 - Dos realidades con progreso separado y mapas de nueve sectores.
 - Energía, estabilidad, escáner normal/crítico, recursos y núcleo dimensional.
 - Campaña inicial de cinco misiones con objetivos y recompensas.
 - Inventario, mensajes de IRIS y guardado automático local.
+- Cliente y servidor de consola IRIS por TCP con sesión persistente hasta `DESCONECTAR`.
+- Centro complementario MDI con paneles de estado y campaña usando una interfaz común.
+- Consulta y eliminación de partidas guardadas en la computadora o en SQL Server.
 
 ## Controles
 
@@ -58,16 +62,22 @@ Cada viaje cuesta 10 puntos de energía. El escáner normal cuesta 5 y el críti
 | `NEXUS.sln` | Solución principal de Visual Studio. |
 | `NEXUS.WinForms/Forms` | Menú y pantallas del juego. |
 | `NEXUS.WinForms/Controls` | Menú dibujado, botones neon y escena 2D. |
-| `NEXUS.WinForms/Models` | Cadete, partida, mapas, misiones e inventario. |
-| `NEXUS.WinForms/Services` | Reglas del juego y campaña. |
+| `NEXUS.Core/Models` | Cadete, partida, mapas, misiones e inventario. |
+| `NEXUS.Core/Services` | Reglas del juego y campaña compartidas. |
 | `NEXUS.WinForms/Data` | Guardado JSON y acceso SQL Server. |
+| `NEXUS.Iris` | Cliente/servidor de consola que envía comandos a las reglas de `JuegoService`. |
+| `NEXUS.Core` | Biblioteca de dominio referenciada por WinForms, IRIS y verificaciones. |
 | `database` | Script de SQL Server y guía de conexión. |
 | `tests` | Pruebas automatizadas. |
 | `docs` | Diseño, arquitectura y guías. |
 
 ## Persistencia
 
-El guardado local usa tres ranuras JSON en la carpeta de datos de usuario de Windows. La integración con SQL Server está preparada en `SqlServerRepository`; para activarla, ejecuta `database/01-esquema.sql` y configura la variable de entorno `NEXUS_SQLSERVER_CONNECTION`. Los pasos están en [database/README.md](database/README.md). No se publican credenciales en GitHub.
+El guardado local usa tres ranuras JSON en la carpeta de datos de usuario de Windows. La aplicación puede guardar, consultar, continuar y eliminar partidas en SQL Server mediante `SqlServerRepository`; para habilitarlo, ejecuta `database/01-esquema.sql` y configura `NEXUS_SQLSERVER_CONNECTION`. Los pasos están en [database/README.md](database/README.md). No se publican credenciales en GitHub.
+
+## Operación IRIS
+
+Para ejecutar el servidor en una computadora y el cliente en otra, sigue la [guía de Operación IRIS](docs/iris-operacion.md). La sesión intercambia mensajes JSON por líneas TCP y los comandos modifican el estado a través de `JuegoService`.
 
 ## Pruebas automáticas
 
@@ -79,8 +89,18 @@ GitHub Actions restaura paquetes, compila los proyectos y ejecuta pruebas de las
 - [Estado de implementación](docs/estado-implementacion.md)
 - [Arquitectura](docs/arquitectura-propuesta.md)
 - [Modelo de datos SQL Server](docs/modelo-de-datos-propuestos.md)
+- [Modelo de datos solicitado para H4](docs/modelo-de-datos-propuesto.md)
 - [Guía para clonar y ejecutar](docs/guia-clonado-y-ejecucion.md)
+- [Operación IRIS entre consolas](docs/iris-operacion.md)
+- [Preparando NEXUS para POO](docs/preparando-nexus-para-poo.md)
+- [Manual técnico y preparación para H3](docs/NEXUS-manual-tecnico-H3.md)
+- [Operación Memoria H4](docs/operacion-memoria.md)
+- [Evidencias de laboratorio pendientes](docs/evidencias/README.md)
+- [Diagrama entidad-relación implementado](docs/evidencias/modelo-er.md)
+- [Registro de uso de IA](docs/uso-de-IA.md)
+- [Concepto isométrico 4K en SVG](docs/evidencias/mapa-isometrico-concepto.svg) (diseño, no captura de ejecución)
 
 ## Mejoras futuras
 
 Se propone ampliar las ilustraciones originales por sector y realidad, incorporar música y efectos de sonido, añadir animaciones de portal, anomalías y objetos, y desarrollar nuevas campañas después de la historia inicial de cinco misiones. La versión actual ya tiene una escena alienígena dibujada por código y una animación básica de caminata; los efectos avanzados y las campañas adicionales siguen pendientes.
+

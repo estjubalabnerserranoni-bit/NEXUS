@@ -1,67 +1,41 @@
 # Estado de implementación de NEXUS
 
-Este documento separa las funciones que ya están en el código de las ampliaciones que se proponen para versiones posteriores.
+## Proyecto
 
-## 1. Proyecto que debe abrirse
+La solución de Visual Studio es `NEXUS.sln`. Incluye:
 
-La solución principal es `NEXUS.sln`, en la raíz. Contiene:
+- `NEXUS.Core`: modelos y reglas compartidos.
+- `NEXUS.WinForms`: videojuego de escritorio, dibujo de mapa y persistencia.
+- `NEXUS.Iris`: consola cliente/servidor TCP.
+- `tests/NEXUS.Tests`: verificaciones de reglas del dominio existentes.
 
-- `NEXUS.WinForms`: videojuego Windows Forms para .NET 8.
-- `NEXUS.Tests`: pruebas automatizadas de las reglas principales.
+## Implementado en el código
 
-El archivo `program-cs` se conserva como referencia del prototipo anterior. Para ejecutar el videojuego actual se debe abrir `NEXUS.sln`.
+- Dos realidades con matriz de 3×3 sectores y progreso separado.
+- Mapa isométrico vectorial escalable, personaje animado y selección de sectores.
+- Movimiento solo a sectores vecinos, energía, escáner normal/crítico, anomalías, recursos y núcleo.
+- Campaña inicial de cinco misiones, recompensa, portal e inventario.
+- Tres ranuras locales JSON con lectura de la versión anterior.
+- SQL Server con cinco tablas relacionadas, consultas parametrizadas, transacción de guardado, resumen de ranura, carga y eliminación.
+- Cliente/servidor TCP IRIS con comandos de exploración y desconexión ordenada. La sesión de red se mantiene en memoria.
+- Ventana MDI complementaria con panel de estado y campaña, ambos implementan `IPanelNexus` y se actualizan desde el padre.
+- Documentación de arquitectura, modelo de datos, diseño y ejercicios H3/H4.
 
-## 2. Funciones implementadas en esta versión
+## No presentar como realizado sin evidencia
 
-- Menú de inicio NEXUS con portal dimensional dibujado, colores azul/cian y botones de estilo futurista.
-- Registro del cadete, selección de realidad Alfa/Beta y tres ranuras locales.
-- Nueva partida, continuación y confirmación antes de reemplazar una ranura.
-- Escena de exploración 2D dibujada en C# con paisaje alienígena, planeta, estructuras, agua luminosa, plataformas y nodos de mapa.
-- Personaje cadete visible, con animación de caminata entre sectores.
-- Movimiento mediante flechas o teclas W, A, S, D.
-- Selección y desplazamiento mediante clic sobre sectores conectados.
-- Mapa 3×3 con sectores de base, pasajes, recursos y anomalías.
-- Realidades Alfa y Beta con progreso y ambientación cromática diferenciados.
-- Energía, estabilidad, núcleo dimensional y costos de viaje.
-- Escáner normal y crítico con efectos diferentes.
-- Recuperación de recursos, inventario y uso de celdas energéticas.
-- Recarga y purga del núcleo en la base.
-- Campaña inicial de cinco misiones con objetivos, sectores requeridos y recompensas.
-- Mensajes de apoyo de IRIS.
-- Guardado automático local en JSON con tres ranuras y compatibilidad básica con el guardado anterior.
-- Acceso a SQL Server preparado mediante `SqlServerRepository`, script de base de datos y cadena de conexión configurada por variable de entorno.
-- Pruebas automáticas de las reglas principales y compilación mediante GitHub Actions.
+- Conexión real desde dos computadoras del laboratorio.
+- Base de datos ejecutada en SQL Server local o institucional y prueba de supervivencia después de reiniciar.
+- Capturas con fecha/hora del procedimiento obligatorio de H4.01.
+- Clonación de la última revisión en una máquina limpia.
+- Commit y Push ejecutados desde Visual Studio en laboratorio.
+- Reunión ABC, acuerdos personales o contribuciones de un proyecto semestral grupal.
 
-## 3. Controles del videojuego
+Estos pasos requieren infraestructura y hechos personales del estudiante. La lista exacta está en [evidencias](evidencias/README.md).
 
-| Control | Acción |
-|---|---|
-| Flechas | Caminar a un sector vecino. |
-| W, A, S, D | Caminar a un sector vecino. |
-| Clic en un sector | Seleccionarlo y caminar si es vecino del sector actual. |
-| Pestaña Exploración | Mapa, escáner, energía y estabilidad. |
-| Pestaña Misiones | Consultar objetivos y avanzar al completar. |
-| Pestaña Inventario | Consultar objetos y consumir celdas. |
+## Resolución gráfica
 
-Cada viaje cuesta 10 puntos de energía. El análisis normal cuesta 5 y el crítico cuesta 20. Los viajes entre realidades se realizan desde la base y siguen el objetivo de la misión activa.
+Los controles se dibujan con GDI+ en vectores y la aplicación usa `PerMonitorV2`. Puede ampliarse con la ventana maximizada y adaptarse a una pantalla de alta resolución. La vista isométrica simula profundidad sobre una matriz 2D; no es un motor 3D ni se certifica una captura a 3840×2160 hasta probarla en una pantalla 4K real.
 
-## 4. Persistencia
+## Ejecución
 
-El guardado JSON se almacena en la carpeta local de datos de usuario de Windows y no se sube al repositorio. SQL Server está preparado como una opción adicional: es necesario ejecutar `database/01-esquema.sql` y configurar `NEXUS_SQLSERVER_CONNECTION` en cada equipo que vaya a conectarse al servidor.
-
-La aplicación funciona localmente aunque SQL Server no esté configurado.
-
-## 5. Mejoras futuras propuestas
-
-Las siguientes mejoras siguen siendo trabajo futuro y no deben presentarse como terminadas:
-
-1. **Ilustraciones propias por sector:** reemplazar progresivamente los elementos vectoriales generales por arte original detallado para cada mapa, bioma, anomalía y realidad.
-2. **Sonido:** incorporar música ambiental, pasos, interfaz, escáner, portales, alertas de IRIS y efectos de misión.
-3. **Animaciones avanzadas:** ampliar la caminata actual con ciclos completos, transiciones de portal, partículas, efectos de anomalías y animaciones de interacción.
-4. **Nuevas campañas:** crear nuevas historias después de la campaña inicial de cinco misiones, con mapas, personajes, objetivos y recompensas.
-5. **Más jugabilidad:** incorporar criaturas, peligros ambientales, objetos con nuevas funciones, logros y estadísticas.
-6. **Personalización:** permitir elegir apariencia y equipamiento del cadete.
-
-## 6. Ejecución
-
-Consulta [Guía para clonar y ejecutar](guia-clonado-y-ejecucion.md). Se requiere Windows, Visual Studio 2022 17.8 o posterior, SDK de .NET 8 y la carga de trabajo Desarrollo de escritorio de .NET.
+Consulta [Guía para clonar y ejecutar](guia-clonado-y-ejecucion.md), [Operación IRIS](iris-operacion.md) y [Operación Memoria](operacion-memoria.md).

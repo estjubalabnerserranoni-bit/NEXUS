@@ -148,6 +148,66 @@ public sealed class SqlServerRepository
         return partida;
     }
 
+    public async Task<string?> ObtenerResumenAsync(
+        string nombreCadete,
+        int ranura,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(nombreCadete))
+            throw new ArgumentException("Debes indicar el nombre del cadete.", nameof(nombreCadete));
+        if (ranura is < 1 or > 3)
+            throw new ArgumentOutOfRangeException(nameof(ranura));
+
+        await using SqlConnection conexion = new(connectionString);
+        await conexion.OpenAsync(cancellationToken);
+
+        const string consulta = """
+            SELECT p.FechaGuardado, p.Energia, p.Estabilidad, p.NivelAcceso, p.RealidadActual
+            FROM dbo.Partida AS p
+            INNER JOIN dbo.Explorador AS e ON e.IdExplorador = p.IdExplorador
+            WHERE e.Nombre = @nombre AND p.NumeroRanura = @ranura;
+            """;
+
+        await using SqlCommand comando = new(consulta, conexion);
+        comando.Parameters.Add("@nombre", SqlDbType.NVarChar, 60).Value = nombreCadete.Trim();
+        comando.Parameters.Add("@ranura", SqlDbType.Int).Value = ranura;
+
+        await using SqlDataReader lector = await comando.ExecuteReaderAsync(cancellationToken);
+        if (!await lector.ReadAsync(cancellationToken))
+            return null;
+
+        DateTime fechaUtc = DateTime.SpecifyKind(lector.GetDateTime(0), DateTimeKind.Utc);
+        return $"SQL Server — {nombreCadete.Trim()} — {lector.GetString(4)} — " +
+               $"Energía {lector.GetInt32(1)}%, estabilidad {lector.GetInt32(2)}%, " +
+               $"nivel {lector.GetInt32(3)} — guardada {fechaUtc.ToLocalTime():yyyy-MM-dd HH:mm}";
+    }
+
+    public async Task<bool> EliminarAsync(
+        string nombreCadete,
+        int ranura,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(nombreCadete))
+            throw new ArgumentException("Debes indicar el nombre del cadete.", nameof(nombreCadete));
+        if (ranura is < 1 or > 3)
+            throw new ArgumentOutOfRangeException(nameof(ranura));
+
+        await using SqlConnection conexion = new(connectionString);
+        await conexion.OpenAsync(cancellationToken);
+
+        const string sql = """
+            DELETE p
+            FROM dbo.Partida AS p
+            INNER JOIN dbo.Explorador AS e ON e.IdExplorador = p.IdExplorador
+            WHERE e.Nombre = @nombre AND p.NumeroRanura = @ranura;
+            """;
+
+        await using SqlCommand comando = new(sql, conexion);
+        comando.Parameters.Add("@nombre", SqlDbType.NVarChar, 60).Value = nombreCadete.Trim();
+        comando.Parameters.Add("@ranura", SqlDbType.Int).Value = ranura;
+        return await comando.ExecuteNonQueryAsync(cancellationToken) > 0;
+    }
+
     private static async Task<int> ObtenerOCrearExploradorAsync(
         SqlConnection conexion,
         SqlTransaction transaccion,
@@ -232,3 +292,4 @@ public sealed class SqlServerRepository
         return Convert.ToInt32(await comando.ExecuteScalarAsync(cancellationToken));
     }
 }
+

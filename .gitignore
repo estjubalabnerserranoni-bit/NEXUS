@@ -8,6 +8,8 @@
 # Compilación de .NET
 bin/
 obj/
+/.dotnet-cli-home/
+/.nuget-cache/
 [Bb]uild/
 [Dd]ebug/
 [Rr]elease/
@@ -33,3 +35,4 @@ secrets.json
 # Sistema operativo
 .DS_Store
 Thumbs.db
+

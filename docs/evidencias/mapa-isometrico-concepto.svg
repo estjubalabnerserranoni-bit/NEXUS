@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#061329"/><stop offset="1" stop-color="#124b64"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="24"/></filter></defs>
+<rect width="3840" height="2160" fill="url(#sky)"/>
+<circle cx="3030" cy="470" r="370" fill="#31cce0" opacity=".18"/>
+<circle cx="3030" cy="470" r="320" fill="#187b9f" stroke="#7cf7f4" stroke-width="9"/>
+<path d="M0 1320 Q420 1190 850 1320 T1700 1320 T2550 1320 T3400 1320 T4250 1320 V2160 H0Z" fill="#062b4a"/>
+<rect x="100" y="90" width="3640" height="160" rx="30" fill="#071426" fill-opacity=".88" stroke="#1ad8e6" stroke-width="4"/>
+<text x="160" y="195" font-family="Segoe UI,Arial" font-size="80" font-weight="700" fill="#defaff">NEXUS</text>
+<text x="500" y="190" font-family="Segoe UI,Arial" font-size="38" fill="#66eaf1">CARTOGRAFÍA DE REALIDADES · IRIS-07 · VALLE DE CRISTAL</text>
+<text x="190" y="1985" font-family="Segoe UI,Arial" font-size="40" fill="#bdf7f5">MATRIZ LÓGICA 3×3 · PROYECCIÓN VECTORIAL ISOMÉTRICA 2.5D · CONCEPTO DE DISEÑO</text>
+<text x="190" y="2055" font-family="Segoe UI,Arial" font-size="30" fill="#e1f0f4">B Base    R Recurso    ! Anomalía    · Sector no registrado    [fila,columna] Coordenadas</text>
+<line x1="1920" y1="800" x2="2220" y2="945" stroke="#44e1dc" stroke-width="18" stroke-opacity=".52"/>
+<line x1="1920" y1="800" x2="1620" y2="945" stroke="#44e1dc" stroke-width="18" stroke-opacity=".52"/>
+<line x1="2220" y1="945" x2="2520" y2="1090" stroke="#44e1dc" stroke-width="18" stroke-opacity=".52"/>
+<line x1="2220" y1="945" x2="1920" y2="1090" stroke="#44e1dc" stroke-width="18" stroke-opacity=".52"/>
+<line x1="2520" y1="1090" x2="2220" y2="1235" stroke="#44e1dc" stroke-width="18" stroke-opacity=".52"/>
+<line x1="1620" y1="945" x2="1920" y2="1090" stroke="#44e1dc" stroke-width="18" stroke-opacity=".52"/>
+<line x1="1620" y1="945" x2="1320" y2="1090" stroke="#44e1dc" stroke-width="18" stroke-opacity=".52"/>
+<line x1="1920" y1="1090" x2="2220" y2="1235" stroke="#44e1dc" stroke-width="18" stroke-opacity=".52"/>
+<line x1="1920" y1="1090" x2="1620" y2="1235" stroke="#44e1dc" stroke-width="18" stroke-opacity=".52"/>
+<line x1="2220" y1="1235" x2="1920" y2="1380" stroke="#44e1dc" stroke-width="18" stroke-opacity=".52"/>
+<line x1="1320" y1="1090" x2="1620" y2="1235" stroke="#44e1dc" stroke-width="18" stroke-opacity=".52"/>
+<line x1="1620" y1="1235" x2="1920" y2="1380" stroke="#44e1dc" stroke-width="18" stroke-opacity=".52"/>
+<ellipse cx="1932" cy="1040" rx="275" ry="42" fill="#010714" opacity=".55" filter="url(#shadow)"/>
+<path d="M1620,790 L1920,935 L1920,1015 L1620,870Z" fill="#092d45" stroke="#69e5eb" stroke-width="5"/>
+<path d="M2220,790 L1920,935 L1920,1015 L2220,870Z" fill="#071f37" stroke="#69e5eb" stroke-width="5"/>
+<path d="M1920,645 L2220,790 L1920,935 L1620,790Z" fill="#176e8c" stroke="#a1fff5" stroke-width="7"/>
+<text x="1920" y="808" text-anchor="middle" font-family="Segoe UI,Arial" font-size="68" font-weight="700" fill="#e8f8fb">·</text>
+<text x="1920" y="896" text-anchor="middle" font-family="Segoe UI,Arial" font-size="30" fill="#f4ffff">[1,1]</text>
+<ellipse cx="2232" cy="1185" rx="275" ry="42" fill="#010714" opacity=".55" filter="url(#shadow)"/>
+<path d="M1920,935 L2220,1080 L2220,1160 L1920,1015Z" fill="#092d45" stroke="#69e5eb" stroke-width="5"/>
+<path d="M2520,935 L2220,1080 L2220,1160 L2520,1015Z" fill="#071f37" stroke="#69e5eb" stroke-width="5"/>
+<path d="M2220,790 L2520,935 L2220,1080 L1920,935Z" fill="#16a984" stroke="#a1fff5" stroke-width="7"/>
+<text x="2220" y="953" text-anchor="middle" font-family="Segoe UI,Arial" font-size="68" font-weight="700" fill="#aeffd2">R</text>
+<text x="2220" y="1041" text-anchor="middle" font-family="Segoe UI,Arial" font-size="30" fill="#f4ffff">[1,2]</text>
+<ellipse cx="1632" cy="1185" rx="275" ry="42" fill="#010714" opacity=".55" filter="url(#shadow)"/>
+<path d="M1320,935 L1620,1080 L1620,1160 L1320,1015Z" fill="#092d45" stroke="#69e5eb" stroke-width="5"/>
+<path d="M1920,935 L1620,1080 L1620,1160 L1920,1015Z" fill="#071f37" stroke="#69e5eb" stroke-width="5"/>
+<path d="M1620,790 L1920,935 L1620,1080 L1320,935Z" fill="#765ac2" stroke="#a1fff5" stroke-width="7"/>
+<text x="1620" y="953" text-anchor="middle" font-family="Segoe UI,Arial" font-size="68" font-weight="700" fill="#ffe08b">B</text>
+<text x="1620" y="1041" text-anchor="middle" font-family="Segoe UI,Arial" font-size="30" fill="#f4ffff">[2,1]</text>
+<ellipse cx="2532" cy="1330" rx="275" ry="42" fill="#010714" opacity=".55" filter="url(#shadow)"/>
+<path d="M2220,1080 L2520,1225 L2520,1305 L2220,1160Z" fill="#092d45" stroke="#69e5eb" stroke-width="5"/>
+<path d="M2820,1080 L2520,1225 L2520,1305 L2820,1160Z" fill="#071f37" stroke="#69e5eb" stroke-width="5"/>
+<path d="M2520,935 L2820,1080 L2520,1225 L2220,1080Z" fill="#176e8c" stroke="#a1fff5" stroke-width="7"/>
+<text x="2520" y="1098" text-anchor="middle" font-family="Segoe UI,Arial" font-size="68" font-weight="700" fill="#e8f8fb">·</text>
+<text x="2520" y="1186" text-anchor="middle" font-family="Segoe UI,Arial" font-size="30" fill="#f4ffff">[1,3]</text>
+<ellipse cx="1932" cy="1330" rx="275" ry="42" fill="#010714" opacity=".55" filter="url(#shadow)"/>
+<path d="M1620,1080 L1920,1225 L1920,1305 L1620,1160Z" fill="#092d45" stroke="#69e5eb" stroke-width="5"/>
+<path d="M2220,1080 L1920,1225 L1920,1305 L2220,1160Z" fill="#071f37" stroke="#69e5eb" stroke-width="5"/>
+<path d="M1920,935 L2220,1080 L1920,1225 L1620,1080Z" fill="#176e8c" stroke="#a1fff5" stroke-width="7"/>
+<text x="1920" y="1098" text-anchor="middle" font-family="Segoe UI,Arial" font-size="68" font-weight="700" fill="#e8f8fb">·</text>
+<text x="1920" y="1186" text-anchor="middle" font-family="Segoe UI,Arial" font-size="30" fill="#f4ffff">[2,2]</text>
+<ellipse cx="1332" cy="1330" rx="275" ry="42" fill="#010714" opacity=".55" filter="url(#shadow)"/>
+<path d="M1020,1080 L1320,1225 L1320,1305 L1020,1160Z" fill="#092d45" stroke="#69e5eb" stroke-width="5"/>
+<path d="M1620,1080 L1320,1225 L1320,1305 L1620,1160Z" fill="#071f37" stroke="#69e5eb" stroke-width="5"/>
+<path d="M1320,935 L1620,1080 L1320,1225 L1020,1080Z" fill="#176e8c" stroke="#a1fff5" stroke-width="7"/>
+<text x="1320" y="1098" text-anchor="middle" font-family="Segoe UI,Arial" font-size="68" font-weight="700" fill="#e8f8fb">·</text>
+<text x="1320" y="1186" text-anchor="middle" font-family="Segoe UI,Arial" font-size="30" fill="#f4ffff">[3,1]</text>
+<ellipse cx="2232" cy="1475" rx="275" ry="42" fill="#010714" opacity=".55" filter="url(#shadow)"/>
+<path d="M1920,1225 L2220,1370 L2220,1450 L1920,1305Z" fill="#092d45" stroke="#69e5eb" stroke-width="5"/>
+<path d="M2520,1225 L2220,1370 L2220,1450 L2520,1305Z" fill="#071f37" stroke="#69e5eb" stroke-width="5"/>
+<path d="M2220,1080 L2520,1225 L2220,1370 L1920,1225Z" fill="#b554a9" stroke="#a1fff5" stroke-width="7"/>
+<text x="2220" y="1243" text-anchor="middle" font-family="Segoe UI,Arial" font-size="68" font-weight="700" fill="#ffd1ff">!</text>
+<text x="2220" y="1331" text-anchor="middle" font-family="Segoe UI,Arial" font-size="30" fill="#f4ffff">[2,3]</text>
+<ellipse cx="1632" cy="1475" rx="275" ry="42" fill="#010714" opacity=".55" filter="url(#shadow)"/>
+<path d="M1320,1225 L1620,1370 L1620,1450 L1320,1305Z" fill="#092d45" stroke="#69e5eb" stroke-width="5"/>
+<path d="M1920,1225 L1620,1370 L1620,1450 L1920,1305Z" fill="#071f37" stroke="#69e5eb" stroke-width="5"/>
+<path d="M1620,1080 L1920,1225 L1620,1370 L1320,1225Z" fill="#176e8c" stroke="#a1fff5" stroke-width="7"/>
+<text x="1620" y="1243" text-anchor="middle" font-family="Segoe UI,Arial" font-size="68" font-weight="700" fill="#e8f8fb">·</text>
+<text x="1620" y="1331" text-anchor="middle" font-family="Segoe UI,Arial" font-size="30" fill="#f4ffff">[3,2]</text>
+<ellipse cx="1932" cy="1620" rx="275" ry="42" fill="#010714" opacity=".55" filter="url(#shadow)"/>
+<path d="M1620,1370 L1920,1515 L1920,1595 L1620,1450Z" fill="#092d45" stroke="#69e5eb" stroke-width="5"/>
+<path d="M2220,1370 L1920,1515 L1920,1595 L2220,1450Z" fill="#071f37" stroke="#69e5eb" stroke-width="5"/>
+<path d="M1920,1225 L2220,1370 L1920,1515 L1620,1370Z" fill="#176e8c" stroke="#a1fff5" stroke-width="7"/>
+<text x="1920" y="1388" text-anchor="middle" font-family="Segoe UI,Arial" font-size="68" font-weight="700" fill="#e8f8fb">·</text>
+<text x="1920" y="1476" text-anchor="middle" font-family="Segoe UI,Arial" font-size="30" fill="#f4ffff">[3,3]</text>
+<ellipse cx="1920" cy="1146" rx="72" ry="22" fill="#020817"/>
+<circle cx="1920" cy="1042" r="31" fill="#eaf8ff" stroke="#ffd65e" stroke-width="8"/>
+<rect x="1890" y="1080" width="60" height="83" rx="19" fill="#ffd55a" stroke="#fff1ad" stroke-width="5"/>
+<text x="180" y="2100" font-family="Segoe UI,Arial" font-size="22" fill="#b7cad5">ILUSTRACIÓN CONCEPTUAL · NO ES CAPTURA DE EJECUCIÓN</text>
+</svg>

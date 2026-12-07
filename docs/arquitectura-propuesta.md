@@ -1,51 +1,58 @@
-# Arquitectura de NEXUS
+# Arquitectura de NEXUS y evolución propuesta
 
-NEXUS se organiza en capas para mantener separadas la interfaz, las reglas del juego y el almacenamiento.
+## Capas
 
-## 1. Interfaz — Windows Forms
+```mermaid
+flowchart TB
+    subgraph Entrada
+        FORM[Windows Forms, FormularioPrincipal]
+        CLIENTE[Consola cliente NEXUS A]
+        SERVIDOR[Consola servidor NEXUS B]
+    end
+    subgraph Dominio
+        MODELOS[NEXUS.Core.Models]
+        REGLAS[NEXUS.Core.Services, JuegoService y CampanaService]
+    end
+    subgraph Persistencia
+        JSON[GuardadoLocal, tres ranuras JSON]
+        SQL[SqlServerRepository, ADO.NET]
+        DB[(SQL Server: NEXUS_DB)]
+    end
+    CLIENTE <-->|TCP, JSON por línea| SERVIDOR
+    FORM --> REGLAS
+    SERVIDOR --> REGLAS
+    REGLAS --> MODELOS
+    FORM --> JSON
+    FORM --> SQL
+    SQL --> DB
+```
 
-La carpeta `NEXUS.WinForms/Forms` contiene `FormularioPrincipal`, que construye el menú principal, la exploración, las misiones y el inventario. Los botones llaman a los servicios del juego y muestran sus resultados.
+La capa de entrada recoge eventos y muestra resultados. `NEXUS.Core` guarda reglas independientes de la presentación y ahora se comparte entre Windows Forms, la consola IRIS y las verificaciones de dominio. `NEXUS.WinForms.Data` maneja persistencia local o relacional. La consola IRIS no persiste su sesión en SQL en esta versión.
 
-## 2. Modelos
+## Componentes
 
-La carpeta `Models` contiene las clases que representan los datos:
+- **Interfaz:** `FormularioPrincipal` crea el menú y las pantallas. El control `MapaExploracionControl` dibuja una proyección isométrica del territorio, pero el servicio conserva la matriz lógica 3×3. `VentanaMdiNexus` muestra paneles hijos de estado y campaña; ambos implementan `IPanelNexus`, cuyos miembros usa el padre para refrescar el panel activo.
+- **Dominio:** `Explorador`, `Mision`, `Partida`, `ProgresoMapa` y `ObjetoInventario` modelan el estado. `JuegoService` valida las decisiones y actualiza esos objetos.
+- **Acceso a datos:** `GuardadoLocal` es la ruta local sin servidor; `SqlServerRepository` usa ADO.NET y transacciones para la persistencia SQL.
+- **Comunicación:** `NEXUS.Iris` serializa las solicitudes como JSON UTF-8 por línea TCP. El servidor despacha los comandos hacia `JuegoService` y vuelve a serializar los resultados.
+- **Integridad:** `database/01-esquema.sql` define claves principales, foráneas, únicas y restricciones `CHECK`.
 
-- `Explorador`: nombre, realidad, energía, estabilidad, nivel y objetos.
-- `Mision`: objetivo, requisitos, progreso, recompensa y estado.
-- `Partida`: ranura, campaña y progreso del cadete.
-- `ProgresoMapa`: posición, sectores visitados y explorados por realidad.
-- `ObjetoInventario`: nombre, descripción y cantidad.
+## Relaciones y dependencias
 
-## 3. Lógica del juego
+- `Partida` contiene un `Explorador`, una lista de `Mision` y el progreso de cada realidad.
+- `JuegoService` recibe `Partida` por constructor y aplica las reglas sobre sus objetos.
+- `FormularioPrincipal` y `NEXUS.Iris` llaman al mismo servicio; las reglas de viaje no se duplican en cada interfaz.
+- Los repositorios reciben partidas y convierten el estado al medio de persistencia. Las interfaces no contienen contraseñas ni cadenas SQL construidas con texto de usuario.
 
-La carpeta `Services` contiene las reglas:
+## Decisiones y evolución
 
-- `JuegoService`: movimiento entre sectores, costos de energía, análisis, recarga, purga y cambio de realidad.
-- `CampanaService`: configuración de las cinco misiones iniciales.
+Se separaron modelos/reglas en `NEXUS.Core` para que la aplicación de consola pueda compartir la lógica sin referenciar el ejecutable Windows Forms. Se mantienen JSON y SQL porque el juego debe funcionar en una computadora sin servidor, y la actividad H4 exige persistencia relacional cuando SQL Server esté configurado.
 
-Los formularios no deciden cuánto cuesta una acción ni cuándo se completa una misión. Solicitan la operación al servicio y muestran el resultado.
+La vista isométrica se dibuja con GDI+ vectorial y escala con DPI y tamaño de ventana. Su aspecto de volumen no convierte la solución en un motor 3D ni garantiza un render de 3840×2160 en una pantalla que no tenga esa resolución.
 
-## 4. Acceso a datos
+## Elementos aún propuestos
 
-La carpeta `Data` separa dos formas de persistencia:
-
-- `GuardadoLocal`: guarda y recupera tres ranuras JSON en el equipo del usuario.
-- `SqlServerRepository`: guarda y recupera partidas en SQL Server, utiliza consultas parametrizadas y una transacción para mantener consistentes los datos relacionados.
-
-La cadena de conexión SQL se obtiene de la variable de entorno `NEXUS_SQLSERVER_CONNECTION`; no está escrita en el código público.
-
-## 5. Relación con el proyecto anterior
-
-El archivo `program-cs` conserva el prototipo de Windows Forms como referencia. Las clases se reorganizaron para que sea más sencillo mantener el juego. La documentación de H3 sigue describiendo la versión de consola original; esta solución representa la etapa gráfica posterior.
-
-## 6. Pruebas
-
-`tests/NEXUS.Tests` verifica reglas importantes sin necesitar abrir la interfaz. GitHub Actions ejecuta estas pruebas y compila la solución en Windows cuando hay cambios en `main` o pull requests.
-
-## 7. Orden de evolución
-
-1. Mantener la solución compilable y probar las reglas.
-2. Mejorar la presentación de pantallas y mapas.
-3. Ampliar misiones y objetos.
-4. Configurar y probar SQL Server en el equipo de desarrollo.
-5. Incorporar efectos visuales y de sonido sin cambiar las reglas ya probadas.
+- Guardar y recuperar la partida del servidor IRIS mediante el mismo repositorio SQL.
+- Añadir control de concurrencia si varias computadoras van a modificar la misma partida.
+- Ampliar los paneles MDI si se requieren más ventanas de inspección; la aplicación principal de juego continúa usando pestañas.
+- Verificar la interfaz en el equipo real de laboratorio y documentar una clonación limpia.

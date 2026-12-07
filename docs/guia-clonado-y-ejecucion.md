@@ -37,7 +37,7 @@ cd NEXUS
 1. En la carpeta clonada localiza `NEXUS.sln`.
 2. Haz doble clic o usa Visual Studio → Archivo → Abrir → Proyecto o solución.
 3. Espera a que termine la restauración de paquetes NuGet.
-4. En el Explorador de soluciones verás `NEXUS.WinForms` y `NEXUS.Tests`.
+4. En el Explorador de soluciones verás `NEXUS.Core`, `NEXUS.WinForms`, `NEXUS.Iris` y `NEXUS.Tests`.
 5. Si es necesario, haz clic derecho en `NEXUS.WinForms` y selecciona **Establecer como proyecto de inicio**.
 
 No abras `program-cs` para ejecutar la versión nueva; ese archivo se conserva únicamente como referencia.
@@ -95,6 +95,19 @@ El guardado automático local sigue activo. El botón Guardar partida conserva e
 
 Si algún paso falla, abre el detalle para ver el mensaje del compilador o de las pruebas.
 
+## 9. Commit y Push desde Visual Studio
+
+La actividad H4.01 requiere que este procedimiento se haga en Visual Studio durante el laboratorio y se capture como evidencia real:
+
+1. Abre **Git > Cambios** después de editar los formularios o el proyecto.
+2. Revisa cada archivo y escribe un mensaje descriptivo, por ejemplo `feat: add isometric reality map`.
+3. Selecciona **Confirmar todo** para crear el commit local.
+4. Usa **Push** en la ventana Git Changes para publicar el commit en GitHub.
+5. Abre el enlace del repositorio y verifica que el commit y los archivos aparecen.
+6. Clona nuevamente el repositorio desde Visual Studio en una carpeta que no tenga una copia anterior, abre `NEXUS.sln`, restaura, compila y ejecuta.
+
+El contenido de código y los documentos de esta revisión no sustituyen capturas con fecha/hora del laboratorio ni demuestran una segunda clonación. La guía oficial de [Push desde Visual Studio](https://learn.microsoft.com/en-us/visualstudio/version-control/git-push-remote?view=visualstudio) describe la operación; también se debe consultar [Fetch, Pull, Push y Sync](https://learn.microsoft.com/en-us/visualstudio/version-control/git-fetch-pull-sync?view=vs-2022).
+
 ## Problemas frecuentes
 
 **No reconoce `dotnet`:** instala el SDK de .NET 8 y reinicia la terminal.
@@ -106,3 +119,4 @@ Si algún paso falla, abre el detalle para ver el mensaje del compilador o de la
 **No conecta con SQL Server:** revisa que el servicio esté iniciado, que el nombre de instancia sea correcto y que la variable `NEXUS_SQLSERVER_CONNECTION` exista en la misma sesión desde la que abriste Visual Studio.
 
 **La partida local no aparece en otra computadora:** los archivos JSON se guardan en el equipo donde se juega. Para compartir partidas entre equipos se debe configurar SQL Server en ambos y usar la misma base de datos accesible.
+

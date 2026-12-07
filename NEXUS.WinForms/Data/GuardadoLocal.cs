@@ -30,6 +30,16 @@ public static class GuardadoLocal
 
     public static bool ExistePartida(int ranura) => File.Exists(ObtenerRuta(ranura));
 
+    public static bool Eliminar(int ranura)
+    {
+        string ruta = ObtenerRuta(ranura);
+        if (!File.Exists(ruta))
+            return false;
+
+        File.Delete(ruta);
+        return true;
+    }
+
     public static void Guardar(Partida partida)
     {
         ArgumentNullException.ThrowIfNull(partida);
@@ -84,3 +94,4 @@ public static class GuardadoLocal
         return $"Ranura {ranura} — {partida.Cadete.Nombre} — {estado}";
     }
 }
+

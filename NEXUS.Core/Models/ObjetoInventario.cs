@@ -11,3 +11,4 @@ public class ObjetoInventario
         return $"{Nombre} x{Cantidad} - {Descripcion}";
     }
 }
+

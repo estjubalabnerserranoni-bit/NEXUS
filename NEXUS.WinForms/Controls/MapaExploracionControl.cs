@@ -5,9 +5,8 @@ using NexusJuegoForms.Services;
 namespace NexusJuegoForms.Controls;
 
 /// <summary>
-/// Escena 2D de exploración. El cadete se desplaza entre sectores conectados
-/// usando WASD, flechas o clic del ratón. El control dibuja el escenario y el
-/// personaje directamente, sin motores ni paquetes gráficos externos.
+/// Mapa isométrico de exploración dibujado con vectores GDI+.
+/// La vista con volumen representa la matriz lógica 3x3 del servicio del juego.
 /// </summary>
 public sealed class MapaExploracionControl : Control
 {
@@ -281,47 +280,103 @@ public sealed class MapaExploracionControl : Control
         if (juego == null)
             return;
 
-        for (int i = 0; i < 9; i++)
+        // Se pintan las plataformas desde el fondo hacia el frente para conservar la profundidad.
+        for (int profundidad = 0; profundidad <= 4; profundidad++)
         {
-            PointF centro = CentroSector(area, i);
-            bool actual = i == juego.Partida.PosicionActual;
-            bool seleccionado = i == sectorSeleccionado;
-            bool explorado = juego.Partida.ZonasExploradas[i];
-            bool visitado = juego.Partida.ZonasVisitadas[i];
-            ZonaInfo zona = juego.MapaActual[i];
-
-            Color color = actual ? Color.FromArgb(255, 255, 95) :
-                explorado ? Color.FromArgb(100, 248, 176) :
-                visitado ? Color.FromArgb(130, 227, 247) :
-                Color.FromArgb(91, 207, 229);
-
-            float radio = actual ? 24f : seleccionado ? 22f : 17f;
-
-            using SolidBrush halo = new(Color.FromArgb(actual ? 74 : 35, color));
-            g.FillEllipse(halo, centro.X - radio * 1.9f, centro.Y - radio * 1.9f,
-                radio * 3.8f, radio * 3.8f);
-
-            using SolidBrush placa = new(Color.FromArgb(205, 3, 18, 38));
-            using Pen contorno = new(color, seleccionado ? 3f : 1.7f);
-            g.FillEllipse(placa, centro.X - radio, centro.Y - radio, radio * 2, radio * 2);
-            g.DrawEllipse(contorno, centro.X - radio, centro.Y - radio, radio * 2, radio * 2);
-
-            DibujarIconoZona(g, zona.Tipo, centro, radio * .68f, color);
-
-            string etiqueta = zona.Nombre;
-            using Font fuente = new("Segoe UI", Math.Max(7f, Math.Min(9f, area.Width / 90f)), FontStyle.Bold);
-            using SolidBrush texto = new(Color.FromArgb(235, 236, 250, 255));
-            SizeF medida = g.MeasureString(etiqueta, fuente);
-            float etiquetaY = centro.Y + radio + 3;
-            g.DrawString(etiqueta, fuente, texto, centro.X - medida.Width / 2, etiquetaY);
-
-            if (actual)
+            for (int fila = 0; fila < 3; fila++)
             {
-                using Font actualFont = new("Segoe UI", 8f, FontStyle.Bold);
-                using SolidBrush tag = new(Color.FromArgb(240, 255, 220, 86));
-                g.DrawString("CADETE", actualFont, tag, centro.X - 25, centro.Y - radio - 20);
+                int columna = profundidad - fila;
+                if (columna is < 0 or > 2)
+                    continue;
+
+                int i = fila * 3 + columna;
+                PointF centro = CentroSector(area, i);
+                bool actual = i == juego.Partida.PosicionActual;
+                bool seleccionado = i == sectorSeleccionado;
+                bool explorado = juego.Partida.ZonasExploradas[i];
+                bool visitado = juego.Partida.ZonasVisitadas[i];
+                ZonaInfo zona = juego.MapaActual[i];
+
+                Color acento = actual ? Color.FromArgb(255, 223, 107) :
+                    explorado ? Color.FromArgb(109, 255, 182) :
+                    visitado ? Color.FromArgb(116, 222, 255) :
+                    zona.Tipo == TipoZona.Anomalia ? Color.FromArgb(213, 142, 255) :
+                    Color.FromArgb(77, 222, 235);
+
+                DibujarPlataformaIso(g, area, centro, acento, seleccionado, actual);
+                DibujarIconoZona(g, zona.Tipo,
+                    new PointF(centro.X, centro.Y - 7f), Math.Max(10f, area.Width * .022f), acento);
+
+                string coordenada = $"[{fila + 1},{columna + 1}]";
+                using Font fuente = new("Segoe UI", Math.Max(7.5f, Math.Min(10f, area.Width / 64f)), FontStyle.Bold);
+                using SolidBrush texto = new(Color.FromArgb(245, 232, 248, 255));
+                SizeF medida = g.MeasureString(coordenada, fuente);
+                g.DrawString(coordenada, fuente, texto, centro.X - medida.Width / 2,
+                    centro.Y + DimensionesIso(area).HalfHeight * .28f);
+
+                if (actual)
+                {
+                    using Font actualFont = new("Segoe UI", Math.Max(8f, area.Width / 75f), FontStyle.Bold);
+                    using SolidBrush tag = new(Color.FromArgb(245, 255, 224, 117));
+                    g.DrawString("CADETE", actualFont, tag, centro.X - 27, centro.Y - 43);
+                }
             }
         }
+    }
+
+    private static void DibujarPlataformaIso(Graphics g, RectangleF area, PointF centro,
+        Color acento, bool seleccionada, bool actual)
+    {
+        var d = DimensionesIso(area);
+        float dx = d.HalfWidth;
+        float dy = d.HalfHeight;
+        float grosor = d.Depth;
+        PointF arriba = new(centro.X, centro.Y - dy);
+        PointF izquierda = new(centro.X - dx, centro.Y);
+        PointF derecha = new(centro.X + dx, centro.Y);
+        PointF abajo = new(centro.X, centro.Y + dy);
+        PointF abajoIzquierda = new(centro.X - dx, centro.Y + grosor);
+        PointF abajoCentro = new(centro.X, centro.Y + dy + grosor);
+        PointF abajoDerecha = new(centro.X + dx, centro.Y + grosor);
+
+        using SolidBrush sombra = new(Color.FromArgb(112, 0, 3, 15));
+        g.FillEllipse(sombra, centro.X - dx * .83f, centro.Y + dy * .55f,
+            dx * 1.66f, dy * .66f);
+
+        using SolidBrush caraIzquierda = new(Color.FromArgb(225, 8, 40, 64));
+        using SolidBrush caraDerecha = new(Color.FromArgb(235, 5, 26, 47));
+        using Pen bordeLateral = new(Color.FromArgb(150, acento), Math.Max(1f, area.Width / 600f));
+        g.FillPolygon(caraIzquierda, new[] { izquierda, abajo, abajoCentro, abajoIzquierda });
+        g.FillPolygon(caraDerecha, new[] { abajo, derecha, abajoDerecha, abajoCentro });
+        g.DrawLines(bordeLateral, new[] { izquierda, abajoIzquierda, abajoCentro, abajoDerecha, derecha });
+
+        PointF[] tapa = { arriba, derecha, abajo, izquierda };
+        using LinearGradientBrush material = new(
+            new RectangleF(centro.X - dx, centro.Y - dy, dx * 2, dy * 2),
+            Color.FromArgb(seleccionada ? 228 : 198, 19, 76, 99),
+            Color.FromArgb(seleccionada ? 220 : 190, 4, 22, 43),
+            LinearGradientMode.ForwardDiagonal);
+        using Pen bordeSuperior = new(Color.FromArgb(actual ? 250 : seleccionada ? 245 : 165, acento),
+            actual || seleccionada ? 2.7f : 1.35f);
+        g.FillPolygon(material, tapa);
+        g.DrawPolygon(bordeSuperior, tapa);
+
+        using Pen veta = new(Color.FromArgb(38, 168, 247, 255), 1f);
+        g.DrawLine(veta, arriba.X, arriba.Y + dy * .36f, abajo.X, abajo.Y - dy * .35f);
+        g.DrawLine(veta, izquierda.X + dx * .34f, izquierda.Y, derecha.X - dx * .34f, derecha.Y);
+
+        if (seleccionada || actual)
+        {
+            using Pen halo = new(Color.FromArgb(actual ? 128 : 85, acento), Math.Max(2f, area.Width / 170f));
+            g.DrawPolygon(halo, tapa);
+        }
+    }
+
+    private static (float HalfWidth, float HalfHeight, float Depth) DimensionesIso(RectangleF area)
+    {
+        return (Math.Max(40f, area.Width * .125f),
+                Math.Max(24f, area.Height * .085f),
+                Math.Max(10f, area.Height * .026f));
     }
 
     private static void DibujarIconoZona(Graphics g, TipoZona tipo, PointF centro, float radio, Color color)
@@ -376,20 +431,20 @@ public sealed class MapaExploracionControl : Control
         if (juego == null)
             return;
 
-        PointF destino = CentroSector(area, juego.Partida.PosicionActual);
+        PointF destino = PuntoPersonaje(area, juego.Partida.PosicionActual);
         PointF posicion = destino;
 
         if (progresoMovimiento < 1f)
         {
-            PointF origen = CentroSector(area, sectorDesde);
-            PointF final = CentroSector(area, sectorHasta);
+            PointF origen = PuntoPersonaje(area, sectorDesde);
+            PointF final = PuntoPersonaje(area, sectorHasta);
             float t = progresoMovimiento * progresoMovimiento * (3 - 2 * progresoMovimiento);
             posicion = new PointF(
                 origen.X + (final.X - origen.X) * t,
                 origen.Y + (final.Y - origen.Y) * t);
         }
 
-        float escala = Math.Clamp(area.Width / 950f, .68f, 1.15f);
+        float escala = Math.Clamp(area.Width / 760f, .68f, 2.4f);
         float bob = progresoMovimiento < 1f
             ? (float)Math.Sin(frameCaminata * Math.PI / 2) * 4f * escala
             : (float)Math.Sin(respiracion) * 1.2f * escala;
@@ -458,28 +513,35 @@ public sealed class MapaExploracionControl : Control
 
     private static void DibujarIndicaciones(Graphics g, RectangleF area)
     {
-        RectangleF caja = new(12, area.Height - 34, Math.Min(area.Width - 24, 480), 25);
+        float alto = Math.Clamp(area.Height * .055f, 25f, 48f);
+        RectangleF caja = new(12, area.Height - alto - 9, Math.Min(area.Width - 24, 820), alto);
         using SolidBrush fondo = new(Color.FromArgb(190, 2, 15, 33));
         using Pen borde = new(Color.FromArgb(110, 64, 218, 230), 1);
         g.FillRoundedRectangle(fondo, caja.X, caja.Y, caja.Width, caja.Height, 7);
         g.DrawRoundedRectangle(borde, caja.X, caja.Y, caja.Width, caja.Height, 7);
 
-        using Font fuente = new("Segoe UI", 8.5f, FontStyle.Bold);
+        using Font fuente = new("Segoe UI", Math.Clamp(area.Width / 75f, 8.5f, 16f), FontStyle.Bold);
         using SolidBrush texto = new(Color.FromArgb(235, 210, 245, 250));
-        g.DrawString("W A S D  /  FLECHAS: CAMINAR     •     CLIC: SELECCIONAR SECTOR",
-            fuente, texto, caja.X + 10, caja.Y + 5);
+        g.DrawString("MAPA ISOMÉTRICO 3D   |   W A S D / FLECHAS: CAMINAR   |   CLIC: SELECCIONAR SECTOR",
+            fuente, texto, caja.X + 12, caja.Y + (caja.Height - fuente.GetHeight(g)) / 2f);
     }
 
     private static PointF CentroSector(RectangleF area, int sector)
     {
         int fila = sector / 3;
         int columna = sector % 3;
-        float margenX = Math.Max(70f, area.Width * .16f);
-        float margenY = Math.Max(100f, area.Height * .23f);
-        float pasoX = (area.Width - 2 * margenX) / 2f;
-        float pasoY = (area.Height - 2 * margenY) / 2f;
+        var d = DimensionesIso(area);
+        float x = area.Width * .5f + (columna - fila) * d.HalfWidth;
+        float centroVertical = area.Height * .5f;
+        float y = centroVertical - 2f * d.HalfHeight + (fila + columna) * d.HalfHeight;
+        return new PointF(x, y);
+    }
 
-        return new PointF(margenX + columna * pasoX, margenY + fila * pasoY);
+    private static PointF PuntoPersonaje(RectangleF area, int sector)
+    {
+        PointF centro = CentroSector(area, sector);
+        var d = DimensionesIso(area);
+        return new PointF(centro.X, centro.Y + d.HalfHeight + d.Depth);
     }
 
     protected override void OnMouseClick(MouseEventArgs e)
@@ -494,9 +556,10 @@ public sealed class MapaExploracionControl : Control
         for (int i = 0; i < 9; i++)
         {
             PointF centro = CentroSector(ClientRectangle, i);
-            float dx = centro.X - e.X;
-            float dy = centro.Y - e.Y;
-            float distancia = dx * dx + dy * dy;
+            var d = DimensionesIso(ClientRectangle);
+            float dx = Math.Abs(centro.X - e.X) / d.HalfWidth;
+            float dy = Math.Abs(centro.Y - e.Y) / d.HalfHeight;
+            float distancia = dx + dy;
 
             if (distancia < mejorDistancia)
             {
@@ -505,7 +568,7 @@ public sealed class MapaExploracionControl : Control
             }
         }
 
-        if (encontrado < 0 || mejorDistancia > 62 * 62)
+        if (encontrado < 0 || mejorDistancia > 1.05f)
             return;
 
         Focus();
@@ -587,3 +650,4 @@ public sealed class MapaExploracionControl : Control
         base.Dispose(disposing);
     }
 }
+

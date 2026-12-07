@@ -52,6 +52,7 @@ public class FormularioPrincipal : Form
     private BotonNeon btnMenuRealidad = new();
     private BotonNeon btnMenuAjustes = new();
     private BotonNeon btnMenuAcerca = new();
+    private BotonNeon btnMenuEliminar = new();
     private BotonNeon btnMenuSalir = new();
 
     private JuegoService? juego;
@@ -66,6 +67,7 @@ public class FormularioPrincipal : Form
         StartPosition = FormStartPosition.CenterScreen;
         MinimumSize = new Size(1000, 700);
         Size = new Size(1180, 790);
+        WindowState = FormWindowState.Maximized;
         BackColor = Fondo;
         ForeColor = Texto;
         Font = new Font("Segoe UI", 10);
@@ -136,6 +138,7 @@ public class FormularioPrincipal : Form
         txtNombre.ForeColor = Texto;
         txtNombre.BorderStyle = BorderStyle.FixedSingle;
         txtNombre.Text = "";
+        txtNombre.TextChanged += (_, _) => CargarInformacionRanura();
         fondoMenu.Controls.Add(txtNombre);
 
         Label lblRealidad = CrearEtiqueta("REALIDAD", 9);
@@ -179,13 +182,15 @@ public class FormularioPrincipal : Form
         btnMenuAjustes.Click += (_, _) => ConfigurarSqlServer();
         btnMenuAcerca = CrearBotonMenu("ACERCA DE NEXUS");
         btnMenuAcerca.Click += (_, _) => MostrarAcercaDe();
+        btnMenuEliminar = CrearBotonMenu("ELIMINAR PARTIDA");
+        btnMenuEliminar.Click += (_, _) => EliminarPartida();
         btnMenuSalir = CrearBotonMenu("SALIR DEL JUEGO");
         btnMenuSalir.Click += (_, _) => Salir();
 
         fondoMenu.Controls.AddRange(new Control[]
         {
             btnMenuIniciar, btnMenuContinuar, btnMenuRealidad,
-            btnMenuAjustes, btnMenuAcerca, btnMenuSalir
+            btnMenuAjustes, btnMenuAcerca, btnMenuEliminar, btnMenuSalir
         });
 
         AjustarMenuPrincipal();
@@ -249,7 +254,7 @@ public class FormularioPrincipal : Form
         BotonNeon[] botones =
         {
             btnMenuIniciar, btnMenuContinuar, btnMenuRealidad,
-            btnMenuAjustes, btnMenuAcerca, btnMenuSalir
+            btnMenuAjustes, btnMenuAcerca, btnMenuEliminar, btnMenuSalir
         };
 
         int inicioY = Math.Max(72, (int)(h * .19f));
@@ -309,6 +314,10 @@ public class FormularioPrincipal : Form
         Button btnMenu = CrearBoton("MENÚ PRINCIPAL", VolverAlMenu, 150, 38);
         btnMenu.Margin = new Padding(10, 6, 5, 5);
         encabezado.Controls.Add(btnMenu);
+
+        Button btnMdi = CrearBoton("VENTANAS MDI", AbrirVentanasMdi, 145, 38);
+        btnMdi.Margin = new Padding(4, 6, 5, 5);
+        encabezado.Controls.Add(btnMdi);
 
         pestanas.Dock = DockStyle.Fill;
         pestanas.Controls.Add(CrearPaginaExploracion());
@@ -660,18 +669,101 @@ public class FormularioPrincipal : Form
         MostrarIris("Estás en el centro de acceso. Tu progreso se conserva en la ranura seleccionada.");
     }
 
-    private void CargarInformacionRanura()
+    private void AbrirVentanasMdi()
+    {
+        if (juego == null)
+            return;
+
+        new VentanaMdiNexus(juego).Show(this);
+    }
+
+    private async void CargarInformacionRanura()
     {
         if (cmbRanura.SelectedItem == null)
             return;
 
+        int ranura = RanuraElegida;
+        string nombre = txtNombre.Text.Trim();
+        bool existeLocal = GuardadoLocal.ExistePartida(ranura);
+
         try
         {
-            lblInfoRanura.Text = GuardadoLocal.ObtenerDescripcionRanura(RanuraElegida);
+            lblInfoRanura.Text = existeLocal
+                ? GuardadoLocal.ObtenerDescripcionRanura(ranura)
+                : $"Ranura {ranura} — Vacía localmente";
         }
         catch
         {
             lblInfoRanura.Text = "No se pudo leer la información de la ranura.";
+            return;
+        }
+
+        if (existeLocal || !SqlServerRepository.EstaConfigurado || string.IsNullOrWhiteSpace(nombre))
+            return;
+
+        lblInfoRanura.Text += " — Consultando SQL Server…";
+        try
+        {
+            string? resumen = await new SqlServerRepository().ObtenerResumenAsync(nombre, ranura);
+            if (RanuraElegida != ranura || txtNombre.Text.Trim() != nombre)
+                return;
+
+            lblInfoRanura.Text = resumen ?? $"Ranura {ranura} — Sin partida local ni remota";
+        }
+        catch
+        {
+            if (RanuraElegida == ranura && txtNombre.Text.Trim() == nombre)
+                lblInfoRanura.Text = $"Ranura {ranura} — SQL Server no disponible";
+        }
+    }
+
+    private async void EliminarPartida()
+    {
+        int ranura = RanuraElegida;
+        string nombre = txtNombre.Text.Trim();
+        bool existeLocal = GuardadoLocal.ExistePartida(ranura);
+
+        try
+        {
+            if (existeLocal && string.IsNullOrWhiteSpace(nombre))
+                nombre = GuardadoLocal.Cargar(ranura)?.Cadete.Nombre ?? "";
+
+            bool sqlDisponible = SqlServerRepository.EstaConfigurado;
+            if (!existeLocal && !sqlDisponible)
+            {
+                MostrarIris($"La ranura {ranura} está vacía.");
+                return;
+            }
+
+            if (sqlDisponible && string.IsNullOrWhiteSpace(nombre))
+            {
+                MostrarIris("Escribe el nombre del cadete para borrar su partida de SQL Server.");
+                txtNombre.Focus();
+                return;
+            }
+
+            string jugador = string.IsNullOrWhiteSpace(nombre) ? "el cadete" : nombre;
+            if (MessageBox.Show(
+                    $"¿Eliminar la partida de {jugador} en la ranura {ranura}, tanto local como en SQL Server si está configurado?",
+                    "Confirmar eliminación",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
+
+            bool eliminadaSql = false;
+            if (sqlDisponible)
+                eliminadaSql = await new SqlServerRepository().EliminarAsync(nombre, ranura);
+
+            bool eliminadaLocal = GuardadoLocal.Eliminar(ranura);
+            CargarInformacionRanura();
+
+            MostrarIris(eliminadaLocal || eliminadaSql
+                ? $"Partida eliminada de la ranura {ranura}."
+                : $"No se encontró una partida de {jugador} en la ranura {ranura}.");
+        }
+        catch (Exception error)
+        {
+            MostrarIris("No se pudo eliminar la partida. " + error.Message);
         }
     }
 
@@ -932,15 +1024,15 @@ public class FormularioPrincipal : Form
                 cadete.RealidadActual != mision.RealidadObjetivo;
 
             var lineas = juego.Partida.Misiones.Select((item, indice) =>
-                $"{item.Codigo} — {item.Nombre}\r\n" +
-                $"Estado: {(indice < juego.Partida.IndiceMisionActual ? "Completada" : item.Estado)}\r\n" +
-                $"Realidad: {item.RealidadObjetivo}\r\n" +
-                $"Objetivo: {item.Descripcion}\r\n" +
-                $"Recompensa: {item.Recompensa}\r\n");
+                $"{item.Codigo} — {item.Nombre}\n" +
+                $"Estado: {(indice < juego.Partida.IndiceMisionActual ? "Completada" : item.Estado)}\n" +
+                $"Realidad: {item.RealidadObjetivo}\n" +
+                $"Objetivo: {item.Descripcion}\n" +
+                $"Recompensa: {item.Recompensa}\n");
 
             txtDetalleMision.Text =
-                string.Join("\r\n------------------------------\r\n", lineas) +
-                $"\r\n\r\nMISIÓN ACTUAL: {mision.Codigo}\r\n" +
+                string.Join("\n------------------------------\n", lineas) +
+                $"\n\nMISIÓN ACTUAL: {mision.Codigo}\n" +
                 JuegoService.ResumenObjetivos(mision);
         }
 
@@ -964,3 +1056,4 @@ public class FormularioPrincipal : Form
         lblIris.Text = "IRIS  |  " + mensaje;
     }
 }
+

@@ -1,7 +1,7 @@
 # NEXUS — Diseño del videojuego
 
 **Proyecto:** NEXUS — Exploration / Reality System  
-**Género:** Exploración y ciencia ficción 2D  
+**Género:** Exploración y ciencia ficción con proyección isométrica 2.5D
 **Plataforma:** Windows  
 **Tecnología:** C#, Windows Forms y SQL Server (persistencia opcional)
 
@@ -17,6 +17,8 @@ La experiencia se apoya en cuatro pilares:
 - **Decisiones:** administrar la energía y decidir cuándo analizar, regresar o cambiar de realidad.
 - **Progreso:** completar misiones, obtener recompensas y desbloquear la siguiente parte de la campaña.
 - **Investigación:** registrar muestras y utilizar el inventario para mantener al cadete preparado.
+
+El mapa lógico se conserva como matriz 3×3. La interfaz lo representa mediante plataformas vectoriales isométricas con volumen aparente. El arte de [`docs/evidencias/mapa-isometrico-concepto.svg`](evidencias/mapa-isometrico-concepto.svg) es una referencia conceptual 3840×2160; la resolución de presentación final depende del monitor y no se declara como prueba de ejecución 4K.
 
 ## 2. Ciclo principal de juego
 
@@ -107,3 +109,94 @@ La versión actual ya incluye una escena 2D dibujada por código y una animació
 ## 7. Cómo ejecutar
 
 Abrir `NEXUS.sln` desde Visual Studio 2022 versión 17.8 o posterior, con .NET 8 y la carga de trabajo Desarrollo de escritorio de .NET. La guía paso a paso se encuentra en [guia-clonado-y-ejecucion.md](guia-clonado-y-ejecucion.md).
+
+## 8. Diseño de pantallas y navegación
+
+Los siguientes wireframes documentan la jerarquía y navegación de las cuatro pantallas principales. Son bocetos textuales; la ventana ejecutable está en `NEXUS.WinForms` y tiene su propio diseño vectorial.
+
+### Menú principal
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│ NEXUS  /  EXPLORATION & REALITY SYSTEM                                 │
+│                                                                        │
+│              PORTAL DIMENSIONAL                [ INICIAR PARTIDA ]     │
+│              arte vectorial                    [ CONTINUAR ]          │
+│                                                 [ REALIDAD ]           │
+│ Cadete: [______________]  Realidad [Alfa v]     [ AJUSTES SQL ]        │
+│ Ranura: [1 v]  estado de guardado               [ ACERCA DE ]          │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+El usuario ingresa su nombre, escoge realidad y ranura, e inicia o continúa. Ajustes consulta la conexión SQL. La navegación continúa a Exploración.
+
+### Exploración y mapa
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│ Cadete y realidad       Energía 82%       Estabilidad 100%     MENÚ     │
+├─────────────────────────────────────┬──────────────────────────────────┤
+│             MAPA 3×3 ISOMÉTRICO     │ ESTADO DEL EXPLORADOR           │
+│                                     │ Misión activa                    │
+│                  [·]                │ Objetivos y ayuda de IRIS       │
+│             [B] ─ [·] ─ [!]         │ Frecuencia [60] [ESCANEAR]      │
+│          [·] ─ [@] ─ [R]            │ [RECARGAR] [PURGAR] [PORTAL]    │
+│                                     │ [GUARDAR PARTIDA]                │
+│ · sector  B base  R recurso  ! riesgo│                                │
+└─────────────────────────────────────┴──────────────────────────────────┘
+```
+
+WASD, flechas y ratón mueven o seleccionan sectores vecinos. La matriz almacena las posiciones; la escena vectorial isométrica dibuja plataformas con profundidad aparente. El usuario vuelve al menú desde el encabezado.
+
+### Misiones
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│ MENÚ > MISIÓN ACTIVA: MIS-001                                          │
+│ Primer contacto                                                        │
+│ En Alfa: recupera la celda del depósito, analiza el sector 7 y regresa. │
+│                                                                        │
+│ Recurso        [x] Recuperado                                          │
+│ Análisis       [ ] 1 de 1                                              │
+│ Regreso        [ ] Base central                                        │
+│ Recompensa     Acceso de nivel 2                                       │
+│                                              [SIGUIENTE MISIÓN]         │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+La pantalla Misiones muestra código, descripción, objetivos, estado y recompensa. El botón para avanzar aparece disponible tras completar y entregar la misión.
+
+### Explorador e inventario
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│ MENÚ > INVENTARIO                                                      │
+│ CADete     Realidad Alfa     Nivel 1     Núcleo Normal                 │
+│ Energía 82%  ████████░░       Estabilidad 100% ██████████              │
+├──────────────────────────────────┬─────────────────────────────────────┤
+│ OBJETO                           │ DETALLE                             │
+│ Celda de energía         x1      │ Recupera hasta 25 puntos de energía │
+│ Muestra de anomalía      x1      │ Registro de investigación           │
+│                                  │ [USAR OBJETO]                        │
+└──────────────────────────────────┴─────────────────────────────────────┘
+```
+
+La pestaña Inventario describe los objetos del cadete y permite consumir las celdas disponibles. La energía, estabilidad y núcleo se muestran en el encabezado del juego.
+
+## 9. Criterios de experiencia de usuario
+
+- Contraste alto entre fondo oscuro, texto y botones; los colores resaltan estados y zonas.
+- El nombre de la pantalla y el objetivo activo aparecen antes de los controles secundarios.
+- Mismos verbos y mismos nombres en mensajes, botones y documentación.
+- Cada operación devuelve texto de IRIS; los rechazos explican el requisito que falta.
+- Las acciones del mapa también se pueden realizar con teclado. El dibujo es vectorial y se adapta al tamaño/DPI de la ventana.
+- Los botones de guardado y eliminación usan confirmación o mensaje de resultado.
+
+## 10. Alcance y restricciones
+
+**Prioritario e implementado:** dos realidades con nueve sectores, viaje vecino, energía, análisis, recursos, inventario, cinco misiones, tres ranuras locales, guardar/consultar/cargar/eliminar desde JSON/SQL cuando se configura, y consola IRIS TCP.
+
+**Opcional/futuro:** más campañas, audio, partículas, perfiles con imagen, juego multijugador persistente y arte diferente para cada bioma.
+
+**Restricciones:** aplicación de escritorio Windows Forms; SQL Server requiere instancia configurada; el mapa lógico permanece 2D 3×3. El aspecto isométrico es una proyección vectorial 2.5D, no render 3D real. El modo de pantalla maximizada aprovecha pantallas grandes, pero la resolución física depende del monitor.
+
