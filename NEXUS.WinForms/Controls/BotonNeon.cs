@@ -1,10 +1,14 @@
+using System.ComponentModel;
 using System.Drawing.Drawing2D;
 
 namespace NexusJuegoForms.Controls;
 
 public sealed class BotonNeon : Button
 {
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public Color ColorNeon { get; set; } = Color.FromArgb(26, 220, 232);
+
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool Destacado { get; set; }
 
     public BotonNeon()
@@ -63,3 +67,4 @@ public sealed class BotonNeon : Button
     protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); Invalidate(); }
     protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); Invalidate(); }
 }
+

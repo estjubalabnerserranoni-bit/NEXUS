@@ -96,3 +96,4 @@ END;
 GO
 
 PRINT N'Esquema NEXUS_DB creado o verificado correctamente.';
+

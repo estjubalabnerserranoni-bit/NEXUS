@@ -37,4 +37,5 @@ Después, inicia Visual Studio desde esa misma ventana de PowerShell para que he
 - `ProgresoMision`: estado de cada misión dentro de una partida.
 - `Inventario`: objetos y cantidades.
 
-La aplicación incluye `SqlServerRepository` con consultas parametrizadas y transacciones. El guardado local JSON continúa disponible cuando no hay un servidor configurado.
+La aplicación incluye `SqlServerRepository` con consultas parametrizadas y transacciones. Usa `Microsoft.Data.SqlClient` 7.1.2, compatible con aplicaciones .NET 10. El script T-SQL no depende del TFM de C# y crea `NEXUS_DB` y las cinco tablas descritas arriba. El guardado local JSON continúa disponible cuando no hay un servidor configurado.
+

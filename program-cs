@@ -285,3 +285,4 @@ public class VentanaNexus : Form
         catch (Exception error) { Aviso("No se pudo cargar. " + error.Message); }
     }
 }
+

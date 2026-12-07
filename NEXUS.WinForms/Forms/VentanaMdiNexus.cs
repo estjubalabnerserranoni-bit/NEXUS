@@ -135,11 +135,11 @@ internal sealed class VentanaEstadoNexus : Form, IPanelNexus
             ? "Campaña completada"
             : $"{misionActual.Codigo} — {misionActual.Nombre}";
 
-        contenido.Text = $"Cadete: {juego.Cadete.Nombre}\n" +
-            $"Realidad: {juego.Cadete.RealidadActual}\n" +
-            $"Sector: {juego.Partida.PosicionActual}\n" +
-            $"Energía: {juego.Cadete.Energia}%\n" +
-            $"Estabilidad: {juego.Cadete.Estabilidad}%\n" +
+        contenido.Text = $"Cadete: {juego.Cadete.Nombre}\r\n" +
+            $"Realidad: {juego.Cadete.RealidadActual}\r\n" +
+            $"Sector: {juego.Partida.PosicionActual}\r\n" +
+            $"Energía: {juego.Cadete.Energia}%\r\n" +
+            $"Estabilidad: {juego.Cadete.Estabilidad}%\r\n" +
             $"Misión: {mision}";
     }
 }

@@ -1,7 +1,7 @@
 # NEXUS — Manual técnico y preparación para el examen H3
 
 **Proyecto:** NEXUS — Exploration / Reality System  
-**Tecnologías verificadas en el repositorio:** C#, .NET 8, Windows Forms, SQL Server opcional  
+**Tecnologías verificadas en el repositorio:** C#, .NET 10, Windows Forms, SQL Server opcional y audio WAV  
 **Solución:** `NEXUS.sln`
 
 Este manual describe la revisión actual del repositorio. No atribuye a la antigua versión de consola archivos que no están aquí: el archivo sin extensión `program-cs` es un prototipo gráfico anterior. El proyecto actual separa los modelos y reglas en `NEXUS.Core`, presenta el juego con `NEXUS.WinForms` y ejecuta una consola distribuida mediante `NEXUS.Iris`.
@@ -10,7 +10,7 @@ Este manual describe la revisión actual del repositorio. No atribuye a la antig
 
 ### Propósito
 
-El jugador controla un cadete que explora las realidades Alfa y Beta. Debe administrar energía y estabilidad, analizar anomalías, recuperar objetos y completar misiones. El mapa lógico es una matriz 3×3 por realidad; la interfaz WinForms la representa con una vista isométrica vectorial.
+El jugador controla un cadete que explora las realidades Alfa y Beta. Debe administrar energía y estabilidad, analizar anomalías, recuperar objetos y completar misiones. El mapa lógico es una matriz 3×3 por realidad; la interfaz WinForms la representa con una vista isométrica vectorial. Una banda ambiental y efectos WAV acompañan acciones importantes y pueden silenciarse desde el menú.
 
 ### Proyectos y responsabilidades
 
@@ -20,6 +20,7 @@ El jugador controla un cadete que explora las realidades Alfa y Beta. Debe admin
 | `NEXUS.Core/Services` | `JuegoService` valida y ejecuta las acciones; `CampanaService` define cinco misiones. |
 | `NEXUS.WinForms/Forms` | `FormularioPrincipal` construye el menú, exploración, misiones e inventario. |
 | `NEXUS.WinForms/Controls` | Dibuja la portada, los botones y el mapa isométrico. |
+| `NEXUS.WinForms/Audio` | `AudioNexus` controla la banda ambiental WAV y los efectos; el menú permite silenciarlos. |
 | `NEXUS.WinForms/Data` | `GuardadoLocal` maneja JSON; `SqlServerRepository` persiste por SQL Server. |
 | `NEXUS.Iris` | Cliente/servidor TCP que envía comandos al mismo `JuegoService`. |
 | `tests/NEXUS.Tests` | Programa de verificaciones de reglas del dominio disponible para el desarrollador. |

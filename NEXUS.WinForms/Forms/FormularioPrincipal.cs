@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using NexusJuegoForms.Audio;
 using NexusJuegoForms.Controls;
 using NexusJuegoForms.Data;
 using NexusJuegoForms.Models;
@@ -51,6 +52,7 @@ public class FormularioPrincipal : Form
     private BotonNeon btnMenuContinuar = new();
     private BotonNeon btnMenuRealidad = new();
     private BotonNeon btnMenuAjustes = new();
+    private BotonNeon btnMenuAudio = new();
     private BotonNeon btnMenuAcerca = new();
     private BotonNeon btnMenuEliminar = new();
     private BotonNeon btnMenuSalir = new();
@@ -72,6 +74,9 @@ public class FormularioPrincipal : Form
         ForeColor = Texto;
         Font = new Font("Segoe UI", 10);
         AutoScaleMode = AutoScaleMode.Dpi;
+
+        AudioNexus.Inicializar();
+        FormClosed += (_, _) => AudioNexus.Liberar();
 
         CrearEstructuraPrincipal();
         CrearMenuPrincipal();
@@ -180,6 +185,7 @@ public class FormularioPrincipal : Form
         btnMenuRealidad.Click += (_, _) => cmbRealidad.DroppedDown = true;
         btnMenuAjustes = CrearBotonMenu("AJUSTES / SQL SERVER");
         btnMenuAjustes.Click += (_, _) => ConfigurarSqlServer();
+        btnMenuAudio = CrearBotonMenu("SONIDO: ACTIVADO", AlternarSonido);
         btnMenuAcerca = CrearBotonMenu("ACERCA DE NEXUS");
         btnMenuAcerca.Click += (_, _) => MostrarAcercaDe();
         btnMenuEliminar = CrearBotonMenu("ELIMINAR PARTIDA");
@@ -190,7 +196,7 @@ public class FormularioPrincipal : Form
         fondoMenu.Controls.AddRange(new Control[]
         {
             btnMenuIniciar, btnMenuContinuar, btnMenuRealidad,
-            btnMenuAjustes, btnMenuAcerca, btnMenuEliminar, btnMenuSalir
+            btnMenuAjustes, btnMenuAudio, btnMenuAcerca, btnMenuEliminar, btnMenuSalir
         });
 
         AjustarMenuPrincipal();
@@ -210,10 +216,18 @@ public class FormularioPrincipal : Form
             Anchor = AnchorStyles.Top | AnchorStyles.Right
         };
 
+        boton.Click += (_, _) => AudioNexus.Reproducir(EfectoAudio.Interfaz);
         if (accion != null)
             boton.Click += (_, _) => accion();
 
         return boton;
+    }
+
+    private void AlternarSonido()
+    {
+        bool activo = AudioNexus.Alternar();
+        btnMenuAudio.Text = activo ? "SONIDO: ACTIVADO" : "SONIDO: SILENCIADO";
+        MostrarIris(activo ? "Audio ambiental y efectos activados." : "Audio silenciado.");
     }
 
     private void AjustarMenuPrincipal()
@@ -254,7 +268,7 @@ public class FormularioPrincipal : Form
         BotonNeon[] botones =
         {
             btnMenuIniciar, btnMenuContinuar, btnMenuRealidad,
-            btnMenuAjustes, btnMenuAcerca, btnMenuEliminar, btnMenuSalir
+            btnMenuAjustes, btnMenuAudio, btnMenuAcerca, btnMenuEliminar, btnMenuSalir
         };
 
         int inicioY = Math.Max(72, (int)(h * .19f));
@@ -568,6 +582,7 @@ public class FormularioPrincipal : Form
         };
         boton.FlatAppearance.BorderColor = destacado ? Cian : Color.FromArgb(65, 92, 120);
         boton.FlatAppearance.MouseOverBackColor = Color.FromArgb(45, 85, 112);
+        boton.Click += (_, _) => AudioNexus.Reproducir(EfectoAudio.Interfaz);
         boton.Click += (_, _) => accion();
         return boton;
     }
@@ -613,6 +628,7 @@ public class FormularioPrincipal : Form
         juego = new JuegoService(partida);
         zonaSeleccionada = 1;
         AbrirJuego();
+        AudioNexus.Reproducir(EfectoAudio.Portal);
         GuardarAutomaticamente();
         MostrarIris($"Bienvenido, {nombre}. MIS-001 está activa. IRIS te guiará durante la exploración.");
     }
@@ -639,6 +655,7 @@ public class FormularioPrincipal : Form
             juego = new JuegoService(partida);
             zonaSeleccionada = juego.Partida.PosicionActual;
             AbrirJuego();
+            AudioNexus.Reproducir(EfectoAudio.Portal);
             MostrarIris($"Partida de {juego.Cadete.Nombre} recuperada correctamente.");
         }
         catch (Exception)
@@ -848,6 +865,7 @@ public class FormularioPrincipal : Form
 
         if (resultado.Exito && destino != origen)
         {
+            AudioNexus.Reproducir(EfectoAudio.Viaje);
             zonaSeleccionada = destino;
             ActualizarInterfaz();
             mapaExploracion.AnimarMovimiento(origen, destino);
@@ -864,22 +882,22 @@ public class FormularioPrincipal : Form
 
     private void Escanear()
     {
-        EjecutarAccion(() => juego!.Escanear((int)numFrecuencia.Value));
+        EjecutarAccion(() => juego!.Escanear((int)numFrecuencia.Value), EfectoAudio.Escaneo);
     }
 
     private void Recargar()
     {
-        EjecutarAccion(() => juego!.Recargar());
+        EjecutarAccion(() => juego!.Recargar(), EfectoAudio.Recarga);
     }
 
     private void Purgar()
     {
-        EjecutarAccion(() => juego!.PurgarNucleo());
+        EjecutarAccion(() => juego!.PurgarNucleo(), EfectoAudio.Recarga);
     }
 
     private void CambiarRealidad()
     {
-        EjecutarAccion(() => juego!.CambiarRealidad());
+        EjecutarAccion(() => juego!.CambiarRealidad(), EfectoAudio.Portal);
     }
 
     private void SiguienteMision()
@@ -892,7 +910,10 @@ public class FormularioPrincipal : Form
         ActualizarInterfaz();
 
         if (resultado.Exito)
+        {
+            AudioNexus.Reproducir(EfectoAudio.Mision);
             GuardarAutomaticamente();
+        }
     }
 
     private void UsarCelda()
@@ -903,7 +924,7 @@ public class FormularioPrincipal : Form
             return;
         }
 
-        EjecutarAccion(() => juego!.UsarObjeto(objeto.Nombre));
+        EjecutarAccion(() => juego!.UsarObjeto(objeto.Nombre), EfectoAudio.Recurso);
     }
 
     private void ActualizarEstadoBotonInventario()
@@ -918,7 +939,7 @@ public class FormularioPrincipal : Form
         btnUsarCelda.Enabled = seleccionUsable;
     }
 
-    private void EjecutarAccion(Func<ResultadoAccion> accion)
+    private void EjecutarAccion(Func<ResultadoAccion> accion, EfectoAudio efecto)
     {
         if (juego == null)
             return;
@@ -928,7 +949,10 @@ public class FormularioPrincipal : Form
         ActualizarInterfaz();
 
         if (resultado.Exito)
+        {
+            AudioNexus.Reproducir(efecto);
             GuardarAutomaticamente();
+        }
     }
 
     private async void GuardarPartida()
@@ -1024,15 +1048,15 @@ public class FormularioPrincipal : Form
                 cadete.RealidadActual != mision.RealidadObjetivo;
 
             var lineas = juego.Partida.Misiones.Select((item, indice) =>
-                $"{item.Codigo} — {item.Nombre}\n" +
-                $"Estado: {(indice < juego.Partida.IndiceMisionActual ? "Completada" : item.Estado)}\n" +
-                $"Realidad: {item.RealidadObjetivo}\n" +
-                $"Objetivo: {item.Descripcion}\n" +
-                $"Recompensa: {item.Recompensa}\n");
+                $"{item.Codigo} — {item.Nombre}\r\n" +
+                $"Estado: {(indice < juego.Partida.IndiceMisionActual ? "Completada" : item.Estado)}\r\n" +
+                $"Realidad: {item.RealidadObjetivo}\r\n" +
+                $"Objetivo: {item.Descripcion}\r\n" +
+                $"Recompensa: {item.Recompensa}\r\n");
 
             txtDetalleMision.Text =
-                string.Join("\n------------------------------\n", lineas) +
-                $"\n\nMISIÓN ACTUAL: {mision.Codigo}\n" +
+                string.Join("\r\n------------------------------\r\n", lineas) +
+                $"\r\n\r\nMISIÓN ACTUAL: {mision.Codigo}\r\n" +
                 JuegoService.ResumenObjetivos(mision);
         }
 

@@ -1,10 +1,12 @@
 # NEXUS — Exploration / Reality System
 
-Videojuego de exploración dimensional desarrollado en C# con Windows Forms. El mapa lógico es una matriz 3×3 y se dibuja como una escena vectorial isométrica con volumen, escalable a pantallas de alta resolución. El jugador controla a un cadete que recorre realidades alternativas, investiga anomalías, recupera recursos y completa misiones con ayuda de IRIS.
+Videojuego de exploración dimensional desarrollado en C# con Windows Forms. El mapa lógico es una matriz 3×3 y se dibuja como una escena vectorial isométrica con volumen, escalable a pantallas de alta resolución. El jugador controla a un cadete que recorre realidades alternativas, investiga anomalías, recupera recursos y completa misiones con ayuda de IRIS. La banda sonora ambiental y los efectos de juego se pueden silenciar desde el menú.
 
 ## Abrir desde GitHub
 
-**Requisitos:** Windows, Visual Studio 2022 versión 17.8 o posterior, carga de trabajo **Desarrollo de escritorio de .NET** y SDK de .NET 8.
+**Requisitos:** Windows, SDK de .NET 10 y Visual Studio 2026 versión 18.0 o posterior para abrir la solución y usar el diseñador de Windows Forms. También se puede compilar desde consola con `dotnet` SDK 10.
+
+El archivo `global.json` selecciona un SDK estable de la familia .NET 10 y permite avanzar a bandas de características posteriores de esa misma versión.
 
 1. Clona este repositorio desde GitHub con **Code → Clone**, o ejecuta:
    ```powershell
@@ -38,6 +40,7 @@ NEXUS usa Windows Forms y se ejecuta en Windows. SQL Server no es obligatorio pa
 - Energía, estabilidad, escáner normal/crítico, recursos y núcleo dimensional.
 - Campaña inicial de cinco misiones con objetivos y recompensas.
 - Inventario, mensajes de IRIS y guardado automático local.
+- Ambiente musical y efectos WAV para interfaz, movimiento, escaneo, portal, recursos y misiones, con control de sonido.
 - Cliente y servidor de consola IRIS por TCP con sesión persistente hasta `DESCONECTAR`.
 - Centro complementario MDI con paneles de estado y campaña usando una interfaz común.
 - Consulta y eliminación de partidas guardadas en la computadora o en SQL Server.
@@ -68,12 +71,13 @@ Cada viaje cuesta 10 puntos de energía. El escáner normal cuesta 5 y el críti
 | `NEXUS.Iris` | Cliente/servidor de consola que envía comandos a las reglas de `JuegoService`. |
 | `NEXUS.Core` | Biblioteca de dominio referenciada por WinForms, IRIS y verificaciones. |
 | `database` | Script de SQL Server y guía de conexión. |
+| `NEXUS.WinForms/Assets/Audio` | Banda ambiental y efectos WAV del juego. |
 | `tests` | Pruebas automatizadas. |
 | `docs` | Diseño, arquitectura y guías. |
 
 ## Persistencia
 
-El guardado local usa tres ranuras JSON en la carpeta de datos de usuario de Windows. La aplicación puede guardar, consultar, continuar y eliminar partidas en SQL Server mediante `SqlServerRepository`; para habilitarlo, ejecuta `database/01-esquema.sql` y configura `NEXUS_SQLSERVER_CONNECTION`. Los pasos están en [database/README.md](database/README.md). No se publican credenciales en GitHub.
+El guardado local usa tres ranuras JSON en la carpeta de datos de usuario de Windows. La aplicación puede guardar, consultar, continuar y eliminar partidas en SQL Server mediante `SqlServerRepository`; para habilitarlo, ejecuta `database/01-esquema.sql` y configura `NEXUS_SQLSERVER_CONNECTION`. El proveedor `Microsoft.Data.SqlClient` 7.1.2 es compatible con .NET 10; el esquema T-SQL continúa en `database/01-esquema.sql`. Los pasos están en [database/README.md](database/README.md). No se publican credenciales en GitHub.
 
 ## Operación IRIS
 

@@ -1,18 +1,18 @@
 # Guía paso a paso: clonar, abrir y ejecutar NEXUS
 
-Esta guía está pensada para una computadora con Windows y Visual Studio 2022.
+Esta guía está pensada para Windows, .NET 10 y Visual Studio 2026.
 
 ## 1. Comprobar los requisitos
 
 Abre Visual Studio Installer y verifica que tengas instalada la carga de trabajo **Desarrollo de escritorio de .NET**.
 
-Usa Visual Studio 2022 versión 17.8 o posterior y el SDK de .NET 8. Puedes verificar el SDK desde PowerShell:
+Usa Visual Studio 2026 versión 18.0 o posterior y el SDK de .NET 10. Puedes verificar el SDK desde PowerShell:
 
 ```powershell
 dotnet --list-sdks
 ```
 
-En la lista debe aparecer una versión que comience por `8.0`.
+En la lista debe aparecer una versión que comience por `10.0`. Microsoft indica que el SDK .NET 10 y el diseñador WinForms tienen como mínimo Visual Studio 2026 versión 18.0. Si el laboratorio solo dispone de Visual Studio 2022, consulta al docente cómo resolver ese requisito antes de la demostración.
 
 ## 2. Clonar desde GitHub con Visual Studio
 
@@ -110,9 +110,9 @@ El contenido de código y los documentos de esta revisión no sustituyen captura
 
 ## Problemas frecuentes
 
-**No reconoce `dotnet`:** instala el SDK de .NET 8 y reinicia la terminal.
+**No reconoce `dotnet`:** instala el SDK de .NET 10 y reinicia la terminal.
 
-**Visual Studio no reconoce la solución:** actualiza Visual Studio 2022 y comprueba la carga de trabajo de escritorio.
+**Visual Studio no reconoce la solución:** usa Visual Studio 2026 versión 18.0 o posterior y comprueba la carga de trabajo de escritorio de .NET.
 
 **No restaura Microsoft.Data.SqlClient:** verifica conexión a internet y vuelve a ejecutar `dotnet restore NEXUS.sln`.
 

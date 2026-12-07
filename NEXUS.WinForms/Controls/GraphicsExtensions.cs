@@ -31,3 +31,4 @@ internal static class GraphicsExtensions
         return path;
     }
 }
+

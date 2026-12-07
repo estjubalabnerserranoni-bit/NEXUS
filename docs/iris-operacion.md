@@ -29,7 +29,7 @@ Cada solicitud contiene el texto del comando. La respuesta incluye `Success`, `M
 
 ## Iniciar las dos consolas
 
-Requisitos: Windows con .NET 8 SDK y ambas computadoras en la misma red local.
+Requisitos: Windows con .NET 10 SDK y ambas computadoras en la misma red local.
 
 1. En la computadora B, clona NEXUS y abre PowerShell en la carpeta raíz.
 2. Consulta la dirección IPv4 de B con `ipconfig`. Usa la dirección privada de la tarjeta conectada al laboratorio.

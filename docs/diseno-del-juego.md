@@ -3,7 +3,7 @@
 **Proyecto:** NEXUS — Exploration / Reality System  
 **Género:** Exploración y ciencia ficción con proyección isométrica 2.5D
 **Plataforma:** Windows  
-**Tecnología:** C#, Windows Forms y SQL Server (persistencia opcional)
+**Tecnología:** C# en .NET 10, Windows Forms, SQL Server (persistencia opcional) y audio WAV
 
 ## 1. Visión del juego
 
@@ -17,6 +17,8 @@ La experiencia se apoya en cuatro pilares:
 - **Decisiones:** administrar la energía y decidir cuándo analizar, regresar o cambiar de realidad.
 - **Progreso:** completar misiones, obtener recompensas y desbloquear la siguiente parte de la campaña.
 - **Investigación:** registrar muestras y utilizar el inventario para mantener al cadete preparado.
+
+La banda ambiental acompaña la exploración y los efectos responden a la interfaz, desplazamientos, escaneos, portales, recursos y misiones. El jugador puede activar o silenciar el sonido desde el menú principal.
 
 El mapa lógico se conserva como matriz 3×3. La interfaz lo representa mediante plataformas vectoriales isométricas con volumen aparente. El arte de [`docs/evidencias/mapa-isometrico-concepto.svg`](evidencias/mapa-isometrico-concepto.svg) es una referencia conceptual 3840×2160; la resolución de presentación final depende del monitor y no se declara como prueba de ejecución 4K.
 
@@ -72,7 +74,7 @@ Los objetos de la versión actual son la celda de energía, que puede consumirse
 
 ### Menú principal
 
-La portada utiliza una paleta oscura azul/cian, un portal dimensional dibujado y botones poligonales luminosos. Desde allí se puede iniciar o continuar una partida, elegir realidad, configurar la conexión SQL, consultar información del juego y salir.
+La portada utiliza una paleta oscura azul/cian, un portal dimensional dibujado y botones poligonales luminosos. Desde allí se puede iniciar o continuar una partida, elegir realidad, configurar la conexión SQL, activar o silenciar el audio, consultar información del juego y salir.
 
 ### Pantalla de exploración
 
@@ -91,6 +93,8 @@ La aplicación separa modelos, reglas, interfaz y acceso a datos:
 - `Forms`: menú y pantallas.
 - `Controls`: dibujo de la portada, botones y escena 2D.
 - `Data`: guardado JSON y repositorio SQL Server.
+- `Audio`: reproducción de la banda y los efectos WAV mediante `System.Media.SoundPlayer`.
+- `Assets/Audio`: archivos WAV originales de ambiente, interfaz, viaje, escaneo, recarga, portal, misión y recurso.
 
 El guardado local dispone de tres ranuras. SQL Server está preparado mediante el script `database/01-esquema.sql` y la clase `SqlServerRepository`. La conexión necesita configuración en cada equipo mediante `NEXUS_SQLSERVER_CONNECTION`; por eso no se incluyen contraseñas en el repositorio.
 
@@ -99,16 +103,15 @@ El guardado local dispone de tres ranuras. SQL Server está preparado mediante e
 Las siguientes son propuestas para versiones posteriores, no funciones terminadas de la versión actual:
 
 1. Crear ilustraciones originales detalladas para cada sector, bioma, anomalía y realidad.
-2. Añadir música ambiental y efectos de sonido para pasos, escáner, portales, interfaz y alertas de IRIS.
 3. Ampliar las animaciones actuales con ciclos completos de caminata, interacciones, partículas, anomalías y transiciones dimensionales.
 4. Desarrollar nuevas campañas después de MIS-005 con historias, mapas, objetivos y recompensas adicionales.
 5. Incorporar más objetos, peligros ambientales, criaturas, estadísticas y logros.
 
-La versión actual ya incluye una escena 2D dibujada por código y una animación básica de caminata. Las mejoras futuras ampliarían esa base sin sustituir las reglas centrales ya implementadas.
+La versión actual ya incluye una escena 2D dibujada por código, una animación básica de caminata, audio ambiental y efectos para las acciones principales. Las mejoras futuras ampliarían esa base sin sustituir las reglas centrales ya implementadas.
 
 ## 7. Cómo ejecutar
 
-Abrir `NEXUS.sln` desde Visual Studio 2022 versión 17.8 o posterior, con .NET 8 y la carga de trabajo Desarrollo de escritorio de .NET. La guía paso a paso se encuentra en [guia-clonado-y-ejecucion.md](guia-clonado-y-ejecucion.md).
+Abrir `NEXUS.sln` desde Visual Studio 2026 versión 18.0 o posterior, con el SDK de .NET 10 y la carga de trabajo Desarrollo de escritorio de .NET. El proyecto WinForms requiere Windows. La guía paso a paso se encuentra en [guia-clonado-y-ejecucion.md](guia-clonado-y-ejecucion.md).
 
 ## 8. Diseño de pantallas y navegación
 
@@ -124,6 +127,7 @@ Los siguientes wireframes documentan la jerarquía y navegación de las cuatro p
 │              arte vectorial                    [ CONTINUAR ]          │
 │                                                 [ REALIDAD ]           │
 │ Cadete: [______________]  Realidad [Alfa v]     [ AJUSTES SQL ]        │
+│ [ SONIDO: ACTIVADO ]  — botón para activar o silenciar el audio          │
 │ Ranura: [1 v]  estado de guardado               [ ACERCA DE ]          │
 └────────────────────────────────────────────────────────────────────────┘
 ```
@@ -196,7 +200,7 @@ La pestaña Inventario describe los objetos del cadete y permite consumir las ce
 
 **Prioritario e implementado:** dos realidades con nueve sectores, viaje vecino, energía, análisis, recursos, inventario, cinco misiones, tres ranuras locales, guardar/consultar/cargar/eliminar desde JSON/SQL cuando se configura, y consola IRIS TCP.
 
-**Opcional/futuro:** más campañas, audio, partículas, perfiles con imagen, juego multijugador persistente y arte diferente para cada bioma.
+**Opcional/futuro:** más campañas, música específica por realidad, partículas, perfiles con imagen, juego multijugador persistente y arte diferente para cada bioma.
 
 **Restricciones:** aplicación de escritorio Windows Forms; SQL Server requiere instancia configurada; el mapa lógico permanece 2D 3×3. El aspecto isométrico es una proyección vectorial 2.5D, no render 3D real. El modo de pantalla maximizada aprovecha pantallas grandes, pero la resolución física depende del monitor.
 

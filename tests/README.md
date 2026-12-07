@@ -9,3 +9,4 @@ dotnet run --project tests/NEXUS.Tests/NEXUS.Tests.csproj --configuration Releas
 ```
 
 Se verifica el movimiento entre sectores, la energía insuficiente, la misión inicial, el análisis crítico, el número de misiones y la migración de guardados del prototipo anterior.
+
