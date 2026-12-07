@@ -5,6 +5,14 @@ namespace NexusJuegoForms.Controls;
 internal static class GraphicsExtensions
 {
     public static void FillRoundedRectangle(this Graphics graphics, Brush brush,
+        RectangleF bounds, float radius) =>
+        FillRoundedRectangle(graphics, brush, bounds.X, bounds.Y, bounds.Width, bounds.Height, radius);
+
+    public static void DrawRoundedRectangle(this Graphics graphics, Pen pen,
+        RectangleF bounds, float radius) =>
+        DrawRoundedRectangle(graphics, pen, bounds.X, bounds.Y, bounds.Width, bounds.Height, radius);
+
+    public static void FillRoundedRectangle(this Graphics graphics, Brush brush,
         float x, float y, float width, float height, float radius)
     {
         using GraphicsPath path = RoundedRectangle(x, y, width, height, radius);
@@ -31,4 +39,5 @@ internal static class GraphicsExtensions
         return path;
     }
 }
+
 

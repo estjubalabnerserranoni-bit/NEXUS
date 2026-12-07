@@ -1,7 +1,7 @@
 # NEXUS — Diseño del videojuego
 
 **Proyecto:** NEXUS — Exploration / Reality System  
-**Género:** Exploración y ciencia ficción con proyección isométrica 2.5D
+**Género:** Exploración de ciencia ficción y acción lateral 2D con escenas vectoriales
 **Plataforma:** Windows  
 **Tecnología:** C# en .NET 10, Windows Forms, SQL Server (persistencia opcional) y audio WAV
 
@@ -17,6 +17,7 @@ La experiencia se apoya en cuatro pilares:
 - **Decisiones:** administrar la energía y decidir cuándo analizar, regresar o cambiar de realidad.
 - **Progreso:** completar misiones, obtener recompensas y desbloquear la siguiente parte de la campaña.
 - **Investigación:** registrar muestras y utilizar el inventario para mantener al cadete preparado.
+- **Acción:** correr, saltar, disparar, esquivar y vencer al Custodio del Umbral en una campaña narrativa separada de la exploración.
 
 La banda ambiental acompaña la exploración y los efectos responden a la interfaz, desplazamientos, escaneos, portales, recursos y misiones. El jugador puede activar o silenciar el sonido desde el menú principal.
 
@@ -30,6 +31,8 @@ El mapa lógico se conserva como matriz 3×3. La interfaz lo representa mediante
 4. **Interacción:** recupera recursos, examina anomalías y administra energía y estabilidad.
 5. **Regreso:** vuelve a la base para recargar, purgar el núcleo o completar el objetivo.
 6. **Progresión:** recibe la recompensa, guarda la partida y activa la siguiente misión.
+
+La opción **Iniciar aventura cinematográfica** abre además el ciclo de Ruta del Faro: prólogo, recorrido lateral, combates y fosas, fragmentos y puestos de control, encuentro de tres fases y desenlace. Esta modalidad conserva la exploración original en el menú.
 
 ## 3. Mecánicas y reglas
 
@@ -70,11 +73,21 @@ La campaña inicial incluye cinco misiones con requisitos y recompensas:
 
 Los objetos de la versión actual son la celda de energía, que puede consumirse para recuperar 25 puntos, y la muestra de anomalía, que se conserva como material de investigación.
 
+### Aventura de acción: Ruta del Faro
+
+El cadete comienza con cinco vidas. Las flechas o A/D mueven, Espacio/W/arriba salta, J/X dispara, K/Mayús activa el dash y E/L lanza un pulso especial que consume 22 puntos de energía. Los fragmentos suman puntos y recuperan energía. Tres puestos de control limitan cuánto recorrido se repite después de una caída o golpe. El Custodio tiene 42 puntos de resistencia y aumenta la frecuencia y cantidad de sus proyectiles a medida que pierde energía.
+
+El prólogo explica la señal de auxilio del Faro, un interludio desarrolla el costo del rescate de Iris y la escena del jefe presenta el conflicto final. Después de la victoria, tres tarjetas muestran la reactivación del Faro, la estabilización de la ruta dimensional y la señal de Iris. El resumen ofrece volver a jugar. La narración y los controles están detallados en [aventura-cinematica.md](aventura-cinematica.md).
+
 ## 4. Interfaz y navegación
 
 ### Menú principal
 
 La portada utiliza una paleta oscura azul/cian, un portal dimensional dibujado y botones poligonales luminosos. Desde allí se puede iniciar o continuar una partida, elegir realidad, configurar la conexión SQL, activar o silenciar el audio, consultar información del juego y salir.
+
+### Escena de acción
+
+La opción **INICIAR AVENTURA CINEMÁTICA** abre Ruta del Faro en una ventana maximizada. El HUD presenta vidas, energía, puntuación, avance, fragmentos y salud del jefe. Una barra superior indica guardado y permite volver al puente. Las cinemáticas usan paneles de diálogo con avance por teclado o clic; durante la partida, Escape muestra la pausa.
 
 ### Pantalla de exploración
 
@@ -92,6 +105,8 @@ La aplicación separa modelos, reglas, interfaz y acceso a datos:
 - `Services`: movimiento, análisis, recursos, energía y campaña.
 - `Forms`: menú y pantallas.
 - `Controls`: dibujo de la portada, botones y escena 2D.
+- `AventuraCinematicaControl`: cámara lateral, física sencilla, enemigos, disparos, jefe, HUD y tarjetas narrativas.
+- `ProgresoAventura`: distancia, puestos de control, vidas, puntuación, hitos de historia y estado del jefe.
 - `Data`: guardado JSON y repositorio SQL Server.
 - `Audio`: reproducción de la banda y los efectos WAV mediante `System.Media.SoundPlayer`.
 - `Assets/Audio`: archivos WAV originales de ambiente, interfaz, viaje, escaneo, recarga, portal, misión y recurso.
@@ -100,14 +115,7 @@ El guardado local dispone de tres ranuras. SQL Server está preparado mediante e
 
 ## 6. Mejoras futuras
 
-Las siguientes son propuestas para versiones posteriores, no funciones terminadas de la versión actual:
-
-1. Crear ilustraciones originales detalladas para cada sector, bioma, anomalía y realidad.
-3. Ampliar las animaciones actuales con ciclos completos de caminata, interacciones, partículas, anomalías y transiciones dimensionales.
-4. Desarrollar nuevas campañas después de MIS-005 con historias, mapas, objetivos y recompensas adicionales.
-5. Incorporar más objetos, peligros ambientales, criaturas, estadísticas y logros.
-
-La versión actual ya incluye una escena 2D dibujada por código, una animación básica de caminata, audio ambiental y efectos para las acciones principales. Las mejoras futuras ampliarían esa base sin sustituir las reglas centrales ya implementadas.
+La versión actual incluye la exploración original y una campaña inicial de acción con cierre narrativo. Se pueden ampliar más adelante las ilustraciones y animaciones por realidad, sumar nuevos niveles y jefes, ajustar la dificultad a partir de pruebas con jugadores y ofrecer reasignación de teclas y opciones adicionales de accesibilidad.
 
 ## 7. Cómo ejecutar
 
@@ -198,9 +206,10 @@ La pestaña Inventario describe los objetos del cadete y permite consumir las ce
 
 ## 10. Alcance y restricciones
 
-**Prioritario e implementado:** dos realidades con nueve sectores, viaje vecino, energía, análisis, recursos, inventario, cinco misiones, tres ranuras locales, guardar/consultar/cargar/eliminar desde JSON/SQL cuando se configura, y consola IRIS TCP.
+**Prioritario e implementado:** dos realidades con nueve sectores, viaje vecino, energía, análisis, recursos, inventario, cinco misiones, tres ranuras locales, guardar/consultar/cargar/eliminar desde JSON/SQL cuando se configura, consola IRIS TCP y la aventura Ruta del Faro con combates, puestos de control, jefe final y desenlace.
 
-**Opcional/futuro:** más campañas, música específica por realidad, partículas, perfiles con imagen, juego multijugador persistente y arte diferente para cada bioma.
+**Opcional/futuro:** más niveles, jefes y campañas, reasignación de controles, perfiles con imagen, juego multijugador persistente y arte diferente para cada bioma.
 
-**Restricciones:** aplicación de escritorio Windows Forms; SQL Server requiere instancia configurada; el mapa lógico permanece 2D 3×3. El aspecto isométrico es una proyección vectorial 2.5D, no render 3D real. El modo de pantalla maximizada aprovecha pantallas grandes, pero la resolución física depende del monitor.
+**Restricciones:** aplicación de escritorio Windows Forms; SQL Server requiere instancia configurada; el mapa lógico permanece 2D 3×3. La exploración isométrica y la aventura lateral son ilustraciones vectoriales 2D; no se usa un motor de render 3D. Las escenas se escalan al tamaño de ventana, pero la resolución física depende del monitor.
+
 

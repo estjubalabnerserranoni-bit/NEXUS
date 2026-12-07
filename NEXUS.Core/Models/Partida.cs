@@ -5,8 +5,9 @@ namespace NexusJuegoForms.Models;
 public class Partida
 {
     public int NumeroRanura { get; set; } = 1;
-    public int VersionDatos { get; set; } = 2;
+    public int VersionDatos { get; set; } = 3;
     public Explorador Cadete { get; set; } = new();
+    public ProgresoAventura ProgresoAventura { get; set; } = new();
     public List<Mision> Misiones { get; set; } = new();
     public int IndiceMisionActual { get; set; }
     public ProgresoMapa ProgresoAlfa { get; set; } = new();
@@ -43,6 +44,8 @@ public class Partida
     public void Normalizar()
     {
         Cadete ??= new Explorador();
+        ProgresoAventura ??= new ProgresoAventura();
+        ProgresoAventura.Normalizar();
         ProgresoAlfa ??= new ProgresoMapa();
         ProgresoBeta ??= new ProgresoMapa();
 
@@ -79,7 +82,7 @@ public class Partida
         IndiceMisionActual = Math.Clamp(IndiceMisionActual, 0, Misiones.Count);
         ProgresoAlfa.Normalizar();
         ProgresoBeta.Normalizar();
-        VersionDatos = 2;
+        VersionDatos = 3;
     }
 
     public bool AvanzarMision()
@@ -91,4 +94,5 @@ public class Partida
         return true;
     }
 }
+
 

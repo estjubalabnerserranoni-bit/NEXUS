@@ -49,6 +49,7 @@ public class FormularioPrincipal : Form
     private Button btnSiguienteMision = new();
     private Button btnUsarCelda = new();
     private BotonNeon btnMenuIniciar = new();
+    private BotonNeon btnMenuAventura = new();
     private BotonNeon btnMenuContinuar = new();
     private BotonNeon btnMenuRealidad = new();
     private BotonNeon btnMenuAjustes = new();
@@ -178,7 +179,8 @@ public class FormularioPrincipal : Form
         lblInfoRanura.Font = new Font("Segoe UI", 8.5f);
         fondoMenu.Controls.Add(lblInfoRanura);
 
-        btnMenuIniciar = CrearBotonMenu("INICIAR PARTIDA", NuevaPartida, true);
+        btnMenuAventura = CrearBotonMenu("INICIAR AVENTURA CINEMÁTICA", AbrirAventuraCinematica, true);
+        btnMenuIniciar = CrearBotonMenu("EXPLORAR REALIDADES", NuevaPartida);
         btnMenuContinuar = CrearBotonMenu("CONTINUAR PARTIDA");
         btnMenuContinuar.Click += (_, _) => ContinuarPartida();
         btnMenuRealidad = CrearBotonMenu("SELECCIONAR REALIDAD");
@@ -195,7 +197,7 @@ public class FormularioPrincipal : Form
 
         fondoMenu.Controls.AddRange(new Control[]
         {
-            btnMenuIniciar, btnMenuContinuar, btnMenuRealidad,
+            btnMenuAventura, btnMenuIniciar, btnMenuContinuar, btnMenuRealidad,
             btnMenuAjustes, btnMenuAudio, btnMenuAcerca, btnMenuEliminar, btnMenuSalir
         });
 
@@ -245,9 +247,6 @@ public class FormularioPrincipal : Form
         int yEntrada = (int)(h * .665f);
         int xMenu = (int)(w * .70f);
         int anchoMenu = Math.Clamp((int)(w * .265f), 250, 390);
-        int altoBoton = Math.Clamp((int)(h * .068f), 45, 58);
-        int espacio = Math.Max(9, (int)(h * .019f));
-
         Control? nombreLabel = fondoMenu.Controls.Cast<Control>()
             .FirstOrDefault(x => x is Label l && l.Text == "IDENTIFICACIÓN DEL CADETE");
         Control? realidadLabel = fondoMenu.Controls.Cast<Control>()
@@ -267,15 +266,35 @@ public class FormularioPrincipal : Form
 
         BotonNeon[] botones =
         {
-            btnMenuIniciar, btnMenuContinuar, btnMenuRealidad,
+            btnMenuAventura, btnMenuIniciar, btnMenuContinuar, btnMenuRealidad,
             btnMenuAjustes, btnMenuAudio, btnMenuAcerca, btnMenuEliminar, btnMenuSalir
         };
 
-        int inicioY = Math.Max(72, (int)(h * .19f));
+        int inicioY = Math.Max(42, (int)(h * .11f));
+        int espacio = Math.Clamp((int)(h * .012f), 6, 12);
+        int alto = Math.Clamp((h - inicioY - 32 - (botones.Length - 1) * espacio) / botones.Length, 40, 56);
         for (int i = 0; i < botones.Length; i++)
         {
-            botones[i].SetBounds(xMenu, inicioY + i * (altoBoton + espacio), anchoMenu, altoBoton);
+            botones[i].SetBounds(xMenu, inicioY + i * (alto + espacio), anchoMenu, alto);
         }
+        fondoMenu.Invalidate();
+    }
+
+    private void AbrirAventuraCinematica()
+    {
+        if (juego == null)
+        {
+            NuevaPartida();
+            if (juego == null)
+                return;
+        }
+
+        using AventuraCinematicaForm aventura = new(juego.Partida);
+        aventura.ShowDialog(this);
+        zonaSeleccionada = juego.Partida.PosicionActual;
+        ActualizarInterfaz();
+        CargarInformacionRanura();
+        MostrarIris("Aventura cinemática cerrada. El cadete y su progreso se conservaron.");
     }
 
     private void MostrarAcercaDe()
@@ -1080,4 +1099,5 @@ public class FormularioPrincipal : Form
         lblIris.Text = "IRIS  |  " + mensaje;
     }
 }
+
 

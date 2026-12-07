@@ -15,7 +15,10 @@ public sealed class BotonNeon : Button
     {
         FlatStyle = FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;
-        BackColor = Color.Transparent;
+        // Fondo opaco para borrar el fotograma anterior en cada repintado.
+        // Los botones se mueven al cambiar resolución; el relleno translúcido
+        // dejaba textos antiguos acumulados debajo del brillo.
+        BackColor = Color.FromArgb(5, 15, 30);
         ForeColor = Color.FromArgb(194, 250, 255);
         Font = new Font("Segoe UI", 12, FontStyle.Bold);
         Cursor = Cursors.Hand;
@@ -27,6 +30,7 @@ public sealed class BotonNeon : Button
     {
         Graphics g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.Clear(BackColor);
 
         RectangleF bounds = new(2, 2, Width - 5, Height - 5);
         PointF[] shape =
@@ -39,11 +43,11 @@ public sealed class BotonNeon : Button
         };
 
         Color baseColor = Destacado
-            ? Color.FromArgb(90, 145, 116, 5)
-            : Color.FromArgb(125, 2, 43, 66);
+            ? Color.FromArgb(244, 50, 48, 24)
+            : Color.FromArgb(248, 4, 28, 48);
 
         if (ClientRectangle.Contains(PointToClient(MousePosition)))
-            baseColor = Color.FromArgb(150, 4, 83, 101);
+            baseColor = Color.FromArgb(255, 4, 75, 94);
 
         using SolidBrush fill = new(baseColor);
         using Pen glow = new(Color.FromArgb(45, ColorNeon), 8);
@@ -67,4 +71,5 @@ public sealed class BotonNeon : Button
     protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); Invalidate(); }
     protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); Invalidate(); }
 }
+
 

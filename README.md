@@ -1,6 +1,6 @@
 # NEXUS — Exploration / Reality System
 
-Videojuego de exploración dimensional desarrollado en C# con Windows Forms. El mapa lógico es una matriz 3×3 y se dibuja como una escena vectorial isométrica con volumen, escalable a pantallas de alta resolución. El jugador controla a un cadete que recorre realidades alternativas, investiga anomalías, recupera recursos y completa misiones con ayuda de IRIS. La banda sonora ambiental y los efectos de juego se pueden silenciar desde el menú.
+Videojuego de exploración dimensional desarrollado en C# con Windows Forms. NEXUS combina exploración de mapas isométricos con una campaña original de acción 2D de desplazamiento lateral: el cadete recorre un mundo en ruinas, combate centinelas, supera fosas y enfrenta al Custodio del Umbral. La historia se presenta en escenas ilustradas con arte vectorial original. La interfaz y las escenas se escalan para ventanas de alta resolución. La partida se puede guardar localmente o en SQL Server.
 
 ## Abrir desde GitHub
 
@@ -39,6 +39,10 @@ NEXUS usa Windows Forms y se ejecuta en Windows. SQL Server no es obligatorio pa
 - Dos realidades con progreso separado y mapas de nueve sectores.
 - Energía, estabilidad, escáner normal/crítico, recursos y núcleo dimensional.
 - Campaña inicial de cinco misiones con objetivos y recompensas.
+- Campaña de acción **Ruta del Faro** con prólogo, interludio, presentación del jefe y desenlace.
+- Combate lateral: correr, saltar, disparar, hacer dash, usar el pulso de energía y recoger fragmentos.
+- Jefe final en tres fases, puestos de control, vidas y puntuación.
+- Guardado de avance de la aventura en el mismo objeto de partida local/SQL, sin alterar el esquema de tablas.
 - Inventario, mensajes de IRIS y guardado automático local.
 - Ambiente musical y efectos WAV para interfaz, movimiento, escaneo, portal, recursos y misiones, con control de sonido.
 - Cliente y servidor de consola IRIS por TCP con sesión persistente hasta `DESCONECTAR`.
@@ -56,6 +60,21 @@ NEXUS usa Windows Forms y se ejecuta en Windows. SQL Server no es obligatorio pa
 | Pestaña Misiones | Consultar objetivos y avanzar. |
 | Pestaña Inventario | Revisar y usar celdas de energía. |
 
+### Aventura cinematográfica
+
+| Tecla / acción | Resultado |
+|---|---|
+| A / D o flechas | Correr a izquierda y derecha. |
+| Espacio, W o flecha arriba | Saltar. |
+| J o X | Disparar. |
+| K o Mayús | Dash de evasión. |
+| E o L | Pulso especial; consume energía del cadete. |
+| Esc | Pausar o continuar. |
+| En pausa: S / Q | Guardar / volver al puente. |
+| En el final: R | Volver a jugar la aventura. |
+
+La campaña presenta la señal de auxilio del Faro, el sacrificio de Iris para proteger el núcleo y el enfrentamiento con el Custodio que intenta consumir las realidades. El desenlace cierra ese conflicto y deja abierta la exploración de otros mundos.
+
 Cada viaje cuesta 10 puntos de energía. El escáner normal cuesta 5 y el crítico 20. El cambio entre realidades se realiza desde la base.
 
 ## Organización del repositorio
@@ -65,9 +84,11 @@ Cada viaje cuesta 10 puntos de energía. El escáner normal cuesta 5 y el críti
 | `NEXUS.sln` | Solución principal de Visual Studio. |
 | `NEXUS.WinForms/Forms` | Menú y pantallas del juego. |
 | `NEXUS.WinForms/Controls` | Menú dibujado, botones neon y escena 2D. |
+| `NEXUS.WinForms/Controls/AventuraCinematicaControl.cs` | Escena de acción: cámara, personaje, enemigos, disparos, jefe, efectos y tarjetas de historia. |
 | `NEXUS.Core/Models` | Cadete, partida, mapas, misiones e inventario. |
 | `NEXUS.Core/Services` | Reglas del juego y campaña compartidas. |
 | `NEXUS.WinForms/Data` | Guardado JSON y acceso SQL Server. |
+| `NEXUS.Core/Models/ProgresoAventura.cs` | Estado serializable de la campaña de acción. |
 | `NEXUS.Iris` | Cliente/servidor de consola que envía comandos a las reglas de `JuegoService`. |
 | `NEXUS.Core` | Biblioteca de dominio referenciada por WinForms, IRIS y verificaciones. |
 | `database` | Script de SQL Server y guía de conexión. |
@@ -90,6 +111,7 @@ GitHub Actions restaura paquetes, compila los proyectos y ejecuta pruebas de las
 ## Documentación
 
 - [Diseño del videojuego](docs/diseno-del-juego.md)
+- [Campaña de acción: Ruta del Faro](docs/aventura-cinematica.md)
 - [Estado de implementación](docs/estado-implementacion.md)
 - [Arquitectura](docs/arquitectura-propuesta.md)
 - [Modelo de datos SQL Server](docs/modelo-de-datos-propuestos.md)
@@ -104,7 +126,8 @@ GitHub Actions restaura paquetes, compila los proyectos y ejecuta pruebas de las
 - [Registro de uso de IA](docs/uso-de-IA.md)
 - [Concepto isométrico 4K en SVG](docs/evidencias/mapa-isometrico-concepto.svg) (diseño, no captura de ejecución)
 
-## Mejoras futuras
+## Alcance actual
 
-Se propone ampliar las ilustraciones originales por sector y realidad, incorporar música y efectos de sonido, añadir animaciones de portal, anomalías y objetos, y desarrollar nuevas campañas después de la historia inicial de cinco misiones. La versión actual ya tiene una escena alienígena dibujada por código y una animación básica de caminata; los efectos avanzados y las campañas adicionales siguen pendientes.
+La aventura cinemática es un juego 2D dibujado con GDI+ y escalado a la ventana; el mapa de exploración conserva su presentación isométrica 2.5D. No es un render 3D ni un juego publicado comercialmente. Los siguientes pasos de contenido pueden ampliar niveles, enemigos y opciones de accesibilidad después de probar y recibir comentarios sobre esta primera campaña.
+
 
