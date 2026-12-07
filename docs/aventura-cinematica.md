@@ -8,9 +8,9 @@ La referencia a juegos de acción tipo *run-and-gun* describe el género y el ri
 
 ## Historia y cierre
 
-Una señal del Faro aparece en las lecturas de IRIS. El cadete cruza una llanura fracturada para alcanzarlo y descubre que el Custodio del Umbral extrae energía de las realidades para impedir que el Faro vuelva a encenderse. Durante el recorrido, Iris desvía energía para mantener abierta la ruta y deja al cadete la decisión de llegar al núcleo.
+Una señal del Faro aparece en las lecturas de IRIS. El cadete cruza una llanura fracturada para alcanzarlo y descubre que la voz del otro lado pertenece a otra estación NEXUS aislada, cuyo guardián es el Custodio del Umbral. Durante el recorrido, Iris mantiene abierto el corredor. Cuando el núcleo comienza a colapsar, aconseja desactivar el arma y rescatarlo para evitar la destrucción de esa realidad.
 
-La historia avanza en cuatro secuencias: prólogo antes de jugar, interludio durante el recorrido, presentación del Custodio y tres tarjetas de desenlace tras vencerlo. En el cierre, el Faro se reactiva, la ruta entre realidades se estabiliza y la señal de Iris vuelve a escucharse. El resultado muestra puntuación y estadísticas y permite repetir la aventura.
+La historia avanza en cuatro secuencias: prólogo antes de jugar, interludio durante el recorrido, presentación del Custodio y tres tarjetas de desenlace tras vencerlo. En el cierre, el custodio entrega su núcleo, el Faro se reactiva y las dos estaciones NEXUS comparten una ruta. El resultado muestra puntuación y estadísticas y permite repetir la aventura.
 
 ## Ciclo de juego
 

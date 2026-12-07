@@ -77,7 +77,7 @@ Los objetos de la versión actual son la celda de energía, que puede consumirse
 
 El cadete comienza con cinco vidas. Las flechas o A/D mueven, Espacio/W/arriba salta, J/X dispara, K/Mayús activa el dash y E/L lanza un pulso especial que consume 22 puntos de energía. Los fragmentos suman puntos y recuperan energía. Tres puestos de control limitan cuánto recorrido se repite después de una caída o golpe. El Custodio tiene 42 puntos de resistencia y aumenta la frecuencia y cantidad de sus proyectiles a medida que pierde energía.
 
-El prólogo explica la señal de auxilio del Faro, un interludio desarrolla el costo del rescate de Iris y la escena del jefe presenta el conflicto final. Después de la victoria, tres tarjetas muestran la reactivación del Faro, la estabilización de la ruta dimensional y la señal de Iris. El resumen ofrece volver a jugar. La narración y los controles están detallados en [aventura-cinematica.md](aventura-cinematica.md).
+El prólogo explica la señal de auxilio del Faro, el interludio revela que la voz es otra estación NEXUS aislada y la escena del jefe presenta la decisión de salvar su núcleo. Después de la victoria, tres tarjetas muestran la reactivación del Faro y la conexión entre ambas estaciones. El resumen ofrece volver a jugar. La narración y los controles están detallados en [aventura-cinematica.md](aventura-cinematica.md).
 
 ## 4. Interfaz y navegación
 

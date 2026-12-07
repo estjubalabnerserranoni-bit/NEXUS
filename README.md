@@ -73,7 +73,7 @@ NEXUS usa Windows Forms y se ejecuta en Windows. SQL Server no es obligatorio pa
 | En pausa: S / Q | Guardar / volver al puente. |
 | En el final: R | Volver a jugar la aventura. |
 
-La campaña presenta la señal de auxilio del Faro, el sacrificio de Iris para proteger el núcleo y el enfrentamiento con el Custodio que intenta consumir las realidades. El desenlace cierra ese conflicto y deja abierta la exploración de otros mundos.
+La campaña sigue la señal del Faro, revela que la voz pertenece a otra estación NEXUS aislada y lleva al cadete a enfrentarse al Custodio. Iris mantiene abierto el corredor para que el cadete recupere el núcleo sin destruir esa realidad. El desenlace reactiva el Faro y conecta ambas estaciones.
 
 Cada viaje cuesta 10 puntos de energía. El escáner normal cuesta 5 y el crítico 20. El cambio entre realidades se realiza desde la base.
 
