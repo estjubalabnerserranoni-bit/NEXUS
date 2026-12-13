@@ -1,0 +1,71 @@
+name: Empaquetar proyecto NEXUS en RAR
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-rar:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+
+      - name: Descargar WinRAR desde RARLAB
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'winrar-x64-723.exe'
+          Invoke-WebRequest -Uri 'https://www.rarlab.com/rar/winrar-x64-723.exe' -OutFile $installer
+          $process = Start-Process -FilePath $installer -ArgumentList '-s1' -Wait -PassThru
+          if ($process.ExitCode -ne 0) {
+              throw "La instalacion de WinRAR termino con codigo $($process.ExitCode)."
+          }
+
+      - name: Crear RAR con la solucion y el codigo fuente
+        shell: pwsh
+        run: |
+          $rarExe = Join-Path $env:ProgramFiles 'WinRAR\Rar.exe'
+          if (-not (Test-Path -LiteralPath $rarExe)) {
+              throw 'No se encontro Rar.exe despues de instalar WinRAR.'
+          }
+
+          $tarFile = Join-Path $env:RUNNER_TEMP 'nexus-source.tar'
+          $sourceFolder = Join-Path $env:RUNNER_TEMP 'NEXUS'
+          New-Item -ItemType Directory -Force -Path $sourceFolder | Out-Null
+
+          git archive --format=tar HEAD --output=$tarFile
+          if ($LASTEXITCODE -ne 0) {
+              throw 'No se pudo preparar el codigo versionado del repositorio.'
+          }
+          tar -xf $tarFile -C $sourceFolder
+          if ($LASTEXITCODE -ne 0) {
+              throw 'No se pudo extraer el codigo versionado para empaquetarlo.'
+          }
+
+          $archivePath = Join-Path $env:GITHUB_WORKSPACE 'NEXUS-Proyecto.rar'
+          Push-Location $env:RUNNER_TEMP
+          try {
+              & $rarExe a -r -m5 $archivePath 'NEXUS'
+              if ($LASTEXITCODE -ne 0) {
+                  throw "RAR termino con codigo $LASTEXITCODE."
+              }
+          }
+          finally {
+              Pop-Location
+          }
+
+          if (-not (Test-Path -LiteralPath $archivePath)) {
+              throw 'No se genero NEXUS-Proyecto.rar.'
+          }
+
+      - name: Publicar el archivo para descarga
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-Proyecto-RAR
+          path: NEXUS-Proyecto.rar
+          if-no-files-found: error
+          retention-days: 90
