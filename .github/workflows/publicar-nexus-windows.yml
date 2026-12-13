@@ -41,14 +41,10 @@ jobs:
           Conserva los archivos Assets junto al ejecutable.
           '@ | Set-Content artifacts/NEXUS-win-x64/LEEME.txt -Encoding utf8
 
-      - name: Comprimir la aplicacion
-        shell: pwsh
-        run: Compress-Archive -Path artifacts/NEXUS-win-x64/* -DestinationPath artifacts/NEXUS-Windows-x64.zip -CompressionLevel Optimal
-
       - name: Publicar archivo descargable
         uses: actions/upload-artifact@v4
         with:
           name: NEXUS-Windows-x64
-          path: artifacts/NEXUS-Windows-x64.zip
+          path: artifacts/NEXUS-win-x64/
           if-no-files-found: error
           retention-days: 90
