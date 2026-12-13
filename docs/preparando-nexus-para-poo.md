@@ -1,28 +1,34 @@
 # Preparando NEXUS para POO
+## Mapa de elementos y análisis
 
-Este mapa de elementos se basa en las clases que actualmente están en `NEXUS.Core` y `NEXUS.WinForms`. El archivo `program-cs` conserva un prototipo anterior; la versión original de consola del Hito 2 no está incluida en el repositorio recibido.
+**Base revisada:** los elementos descritos aparecen en el prototipo NEXUS publicado en el archivo [`program-cs`](https://github.com/estjubalabnerserranoni-bit/NEXUS/blob/main/program-cs). La tabla usa los nombres y datos de ese código.
 
-## 1. Mapa de elementos reales
+## 1. Mapa de mi NEXUS
 
 | Elemento | ¿Qué representa? | ¿Qué información guarda? | ¿Qué puede hacer? | ¿Qué reglas lo afectan? | ¿Con qué se relaciona? |
 |---|---|---|---|---|---|
-| `Explorador` | Cadete controlado por el jugador. | Nombre, realidad actual, energía, estabilidad, nivel, estado del núcleo e inventario `List<ObjetoInventario>`. | Gastar energía, recargar, agregar un objeto, consumir una celda. | Energía y estabilidad se limitan a 0–100; no consume una celda si no existe o la energía ya está al máximo. | Pertenece a `Partida`; usa objetos y participa en `Mision`. |
-| `Mision` | Objetivo de campaña. | Código, nombre, realidad, recompensa, requisitos y progreso de recursos, análisis, purga y visita. | Registrar análisis, verificar requisitos y completar con recompensa de nivel. | La recompensa se entrega solo una vez y únicamente si `ObjetivosCumplidos` es verdadero. | Está en `Partida.Misiones`; la administra `JuegoService` y la configura `CampanaService`. |
-| `Partida` | Estado persistible de una sesión de juego. | Ranura, cadete, lista de misiones, índice actual y progreso de Alfa y Beta. | Normalizar datos antiguos, calcular misión y mapa actuales, avanzar si la misión terminó. | El índice se mantiene dentro del rango; la progresión cambia solo después de completar la misión. | Contiene `Explorador`, `Mision` y dos objetos `ProgresoMapa`; la usan servicios y repositorios. |
-| `ProgresoMapa` | Estado de una realidad en una partida. | Posición y arreglos de 9 sectores visitados y explorados. | Normalizar tamaños y asegurar que la posición actual quede marcada como visitada. | La posición válida está entre 0 y 8; cada realidad conserva su propia cuadrícula. | Se asocia con `Partida`; `JuegoService` lo modifica y el mapa lo dibuja. |
-| `JuegoService` | Reglas de exploración y campaña. | Referencia a `Partida`, catálogo de sectores y realidad actual. | Viajar, escanear, recargar, purgar, usar portal, usar objetos y avanzar misión. | Valida vecindad, tipo de zona, energía, frecuencia, realidad objetivo y estado de misión. | Recibe modelos; lo invocan el formulario WinForms y el procesador IRIS. |
-| `SqlServerRepository` | Acceso a partidas SQL Server. | Cadena de conexión; no guarda secretos en el repositorio. | Probar conexión, guardar y recuperar partida, listar resumen de ranura y eliminar partida. | Parámetros SQL para datos, transacción para el guardado y rangos válidos de ranura. | Persiste `Partida`, `Explorador`, `Mision` e `Inventario` en el esquema de `database/01-esquema.sql`. |
+| `Explorador` | El cadete que juega y explora. | Nombre, realidad, energía, estabilidad, nivel de acceso y estado del núcleo. | Gastar energía con `GastarEnergia()` y recuperar energía y estabilidad con `Recargar()`. | No gasta energía si no tiene suficiente. La recarga limita energía y estabilidad a un máximo de 100. | Pertenece a `Partida`; `Mision` puede aumentar su nivel; `VentanaNexus` muestra y modifica su estado. |
+| `Mision` | El objetivo actual, identificado como `MIS-001`. | Si recuperó un recurso, si analizó una anomalía y si ya se completó. | `Entregar(cadete)` verifica los objetivos y, si se cumplen, completa la misión y aumenta el nivel del cadete. | Solo se entrega si tiene recurso y análisis, y todavía no está completada. La recompensa se entrega una vez. | Está dentro de `Partida`; interactúa con `Explorador` y la lógica de `VentanaNexus`. |
+| `Partida` | El estado de una sesión de juego. | Un `Explorador`, una `Mision`, la posición actual y un arreglo `Investigados` de nueve valores. | Mantiene los datos que la ventana usa para continuar la sesión, guardarla o cargarla. | Al cargar, la posición debe estar entre 0 y 8 y el arreglo debe tener nueve posiciones; también se comprueba que existan el cadete y la misión. | Contiene a `Explorador` y `Mision`; se usa con los mapas y el guardado JSON. |
+| Mapas Alfa y Beta | Los nueve sectores de cada realidad. | Dos arreglos de nueve textos con el tipo de sector: base, vacío, recurso o anomalía. | Permiten consultar qué hay en cada posición y mostrarlo en la cuadrícula. | El mapa depende de la realidad elegida. Cada sector se identifica con una posición de 0 a 8. | Se relacionan con la realidad del `Explorador`, la posición de `Partida` y las acciones de viaje y escaneo. |
+| `VentanaNexus` | La ventana principal y la interacción entre el jugador y el juego. | Controles de nombre, realidad y frecuencia; mapas; estado de `Partida`; y ubicación del archivo de guardado. | Inicia o carga partidas, permite viajar, escanear, recargar, purgar, guardar y actualizar la pantalla. | Viajar cuesta 10 de energía. Para escanear se requiere una anomalía y una frecuencia válida; el escaneo crítico consume más energía y reduce estabilidad. | Lee y modifica `Partida`, llama métodos de `Explorador` y `Mision`, y presenta mapas y estado al jugador. |
 
-## 2. Análisis de `Partida`
+## 2. Análisis de un elemento
 
-**Elemento seleccionado:** `Partida`.
+**Elemento seleccionado: `Mision`**
 
-**¿Qué información necesita para funcionar?** Necesita un `Explorador`, una lista ordenada de misiones, el índice de la misión activa, un progreso de mapa para Alfa y otro para Beta, y el número de ranura. Si carga un JSON antiguo, puede recibir campos heredados como `Mision`, `Posicion` e `Investigados`.
+### ¿Qué información necesita para funcionar?
 
-**¿Qué acciones puede realizar?** `Normalizar()` completa valores ausentes, corrige la realidad y posición, adapta datos del guardado anterior y mantiene el índice válido. `AvanzarMision()` solo incrementa el índice cuando la misión actual está completada. Las propiedades calculadas exponen la misión, realidad y mapa actuales.
+Necesita su código (`MIS-001`), saber si se recuperó un recurso (`TieneRecurso`), si se analizó una anomalía (`TieneAnalisis`) y si ya fue completada (`Completada`). Para entregar la recompensa, recibe un objeto `Explorador`.
 
-**¿Qué situaciones modifican su estado?** Viajar cambia la posición y marca sectores; encontrar un recurso modifica la misión y el inventario; escanear actualiza progreso y energía; cambiar de realidad elige el otro objeto `ProgresoMapa`; guardar y cargar serializan o reconstruyen el objeto.
+### ¿Qué acciones puede realizar?
 
-**¿Con qué elementos interactúa?** Contiene `Explorador`, `List<Mision>` y dos `ProgresoMapa`. `JuegoService` aplica las reglas; `GuardadoLocal` serializa JSON; `SqlServerRepository` guarda el estado y sus filas relacionadas.
+Su método `Entregar(Explorador cadete)` comprueba los objetivos. Si la misión no está completada y ya se obtuvo el recurso y se analizó una anomalía, marca `Completada` como verdadera y aumenta en uno el nivel de acceso del cadete. El método devuelve `false` cuando los requisitos no se cumplen o la misión ya fue entregada.
 
-**Relación en el programa:** `FormularioPrincipal` crea una `Partida`, la entrega a `JuegoService` y dibuja el estado. La interfaz no debe calcular por su cuenta el costo del viaje ni si una misión está completa; consulta el resultado del servicio.
+### ¿Qué situaciones pueden modificar su estado?
+
+Cuando el cadete llega a un sector con un recurso, la ventana marca `TieneRecurso`. Al analizar correctamente una anomalía, marca `TieneAnalisis`. Cuando el jugador vuelve a la base, el código llama a `Entregar()`. Si ambos objetivos están listos, la misión se completa.
+
+### ¿Con qué otros elementos necesita interactuar?
+
+`Partida` contiene la misión actual. `VentanaNexus` modifica su progreso al viajar o analizar y llama al método de entrega al regresar a la base. `Explorador` recibe el aumento de nivel de acceso cuando la misión se completa. Los mapas indican dónde encontrar recursos y anomalías.
