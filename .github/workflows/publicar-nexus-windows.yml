@@ -1,0 +1,54 @@
+name: Publicar NEXUS portable para Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - "NEXUS.Core/**"
+      - "NEXUS.WinForms/**"
+      - "global.json"
+      - ".github/workflows/publicar-nexus-windows.yml"
+
+jobs:
+  publish-windows-x64:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restaurar dependencias de la interfaz
+        run: dotnet restore NEXUS.WinForms/NEXUS.WinForms.csproj
+
+      - name: Publicar aplicacion autocontenida
+        run: dotnet publish NEXUS.WinForms/NEXUS.WinForms.csproj --configuration Release --runtime win-x64 --self-contained true -p:UseAppHost=true -o artifacts/NEXUS-win-x64
+
+      - name: Agregar instrucciones de ejecucion
+        shell: pwsh
+        run: |
+          @'
+          NEXUS - Aplicacion portable para Windows x64
+          1. Extrae todo el contenido del ZIP en una carpeta.
+          2. Ejecuta NEXUS.WinForms.exe.
+          No se necesita Visual Studio ni instalar el runtime de .NET.
+          Windows de 64 bits es necesario.
+          SQL Server es opcional; el guardado local JSON sigue disponible.
+          Conserva los archivos Assets junto al ejecutable.
+          '@ | Set-Content artifacts/NEXUS-win-x64/LEEME.txt -Encoding utf8
+
+      - name: Comprimir la aplicacion
+        shell: pwsh
+        run: Compress-Archive -Path artifacts/NEXUS-win-x64/* -DestinationPath artifacts/NEXUS-Windows-x64.zip -CompressionLevel Optimal
+
+      - name: Publicar archivo descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-Windows-x64
+          path: artifacts/NEXUS-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 90
