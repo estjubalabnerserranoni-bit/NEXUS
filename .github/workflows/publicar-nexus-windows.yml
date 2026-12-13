@@ -39,7 +39,35 @@ jobs:
           Windows de 64 bits es necesario.
           SQL Server es opcional; el guardado local JSON sigue disponible.
           Conserva los archivos Assets junto al ejecutable.
+          Ejecuta CrearAccesoDirecto.bat para agregar un acceso directo NEXUS al escritorio.
           '@ | Set-Content artifacts/NEXUS-win-x64/LEEME.txt -Encoding utf8
+
+      - name: Incluir creador de acceso directo
+        shell: pwsh
+        run: |
+          @'
+          $ErrorActionPreference = 'Stop'
+          $exePath = Join-Path $PSScriptRoot 'NEXUS.WinForms.exe'
+          if (-not (Test-Path -LiteralPath $exePath)) {
+              throw "No se encontro NEXUS.WinForms.exe junto a este script."
+          }
+          $desktop = [Environment]::GetFolderPath('DesktopDirectory')
+          $shortcutPath = Join-Path $desktop 'NEXUS.lnk'
+          $shell = New-Object -ComObject WScript.Shell
+          $shortcut = $shell.CreateShortcut($shortcutPath)
+          $shortcut.TargetPath = $exePath
+          $shortcut.WorkingDirectory = $PSScriptRoot
+          $shortcut.IconLocation = "$exePath,0"
+          $shortcut.Description = 'NEXUS - videojuego'
+          $shortcut.Save()
+          Write-Host "Acceso directo creado: $shortcutPath"
+          '@ | Set-Content artifacts/NEXUS-win-x64/CrearAccesoDirecto.ps1 -Encoding utf8
+
+          @'
+          @echo off
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0CrearAccesoDirecto.ps1"
+          if errorlevel 1 pause
+          '@ | Set-Content artifacts/NEXUS-win-x64/CrearAccesoDirecto.bat -Encoding ascii
 
       - name: Publicar archivo descargable
         uses: actions/upload-artifact@v4
