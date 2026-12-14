@@ -10,6 +10,9 @@ on:
       - "global.json"
       - ".github/workflows/publicar-nexus-windows.yml"
 
+permissions:
+  contents: write
+
 jobs:
   publish-windows-x64:
     runs-on: windows-latest
@@ -69,10 +72,34 @@ jobs:
           if errorlevel 1 pause
           '@ | Set-Content artifacts/NEXUS-win-x64/CrearAccesoDirecto.bat -Encoding ascii
 
-      - name: Publicar archivo descargable
+      - name: Crear ZIP portable
+        shell: pwsh
+        run: Compress-Archive -Path 'artifacts/NEXUS-win-x64/*' -DestinationPath 'artifacts/NEXUS-Windows-x64.zip' -CompressionLevel Optimal -Force
+
+      - name: Publicar archivos en GitHub Actions
         uses: actions/upload-artifact@v4
         with:
           name: NEXUS-Windows-x64
-          path: artifacts/NEXUS-win-x64/
+          path: artifacts/NEXUS-Windows-x64.zip
           if-no-files-found: error
           retention-days: 90
+
+      - name: Publicar ZIP en Releases
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = 'ejecutable-portable'
+          $zipPath = 'artifacts/NEXUS-Windows-x64.zip'
+
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+              gh release upload $tag $zipPath --clobber --repo $env:GITHUB_REPOSITORY
+          }
+          else {
+              gh release create $tag $zipPath --title 'NEXUS ejecutable para Windows' --notes 'Descarga el ZIP, extraelo y ejecuta NEXUS.WinForms.exe. No necesitas abrir Visual Studio.' --latest --repo $env:GITHUB_REPOSITORY
+          }
+
+          if ($LASTEXITCODE -ne 0) {
+              throw 'No se pudo publicar el ZIP ejecutable en GitHub Releases.'
+          }
