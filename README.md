@@ -126,6 +126,10 @@ GitHub Actions restaura paquetes, compila los proyectos y ejecuta pruebas de las
 - [Registro de uso de IA](docs/uso-de-IA.md)
 - [Concepto isométrico 4K en SVG](docs/evidencias/mapa-isometrico-concepto.svg) (diseño, no captura de ejecución)
 
+## Instalador para Windows
+
+Descarga [NEXUS_Instalador.exe](https://github.com/estjubalabnerserranoni-bit/NEXUS/releases/latest/download/NEXUS_Instalador.exe) desde **Releases**. Ejecútalo y sigue los pasos; instala NEXUS para tu usuario y ofrece crear un acceso directo en el escritorio. El instalador incluye el runtime de .NET 10, por lo que no necesitas abrir Visual Studio ni instalar .NET por separado. SQL Server es opcional; el guardado local está disponible.
+
 ## Alcance actual
 
 La aventura cinemática es un juego 2D dibujado con GDI+ y escalado a la ventana; el mapa de exploración conserva su presentación isométrica 2.5D. No es un render 3D ni un juego publicado comercialmente. Los siguientes pasos de contenido pueden ampliar niveles, enemigos y opciones de accesibilidad después de probar y recibir comentarios sobre esta primera campaña.
