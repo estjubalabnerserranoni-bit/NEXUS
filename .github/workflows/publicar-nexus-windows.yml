@@ -7,6 +7,7 @@ on:
     paths:
       - "NEXUS.Core/**"
       - "NEXUS.WinForms/**"
+      - "installer/**"
       - "global.json"
       - ".github/workflows/publicar-nexus-windows.yml"
 
@@ -76,7 +77,30 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path 'artifacts/NEXUS-win-x64/*' -DestinationPath 'artifacts/NEXUS-Windows-x64.zip' -CompressionLevel Optimal -Force
 
-      - name: Publicar archivos en GitHub Actions
+      - name: Instalar Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          if ($LASTEXITCODE -ne 0) {
+              throw 'No se pudo instalar Inno Setup.'
+          }
+
+      - name: Compilar instalador NEXUS
+        shell: pwsh
+        run: |
+          $compiler = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'
+          if (-not (Test-Path -LiteralPath $compiler)) {
+              throw "No se encontro el compilador de Inno Setup: $compiler"
+          }
+          & $compiler 'installer/NEXUS.iss'
+          if ($LASTEXITCODE -ne 0) {
+              throw "ISCC termino con codigo $LASTEXITCODE."
+          }
+          if (-not (Test-Path -LiteralPath 'artifacts/NEXUS_Instalador.exe')) {
+              throw 'No se genero artifacts/NEXUS_Instalador.exe.'
+          }
+
+      - name: Publicar ZIP portable para respaldo
         uses: actions/upload-artifact@v4
         with:
           name: NEXUS-Windows-x64
@@ -84,22 +108,23 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Publicar ZIP en Releases
+      - name: Publicar instalador en GitHub Releases
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $tag = 'ejecutable-portable'
           $zipPath = 'artifacts/NEXUS-Windows-x64.zip'
+          $installerPath = 'artifacts/NEXUS_Instalador.exe'
 
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -eq 0) {
-              gh release upload $tag $zipPath --clobber --repo $env:GITHUB_REPOSITORY
+              gh release upload $tag $zipPath $installerPath --clobber --repo $env:GITHUB_REPOSITORY
           }
           else {
-              gh release create $tag $zipPath --title 'NEXUS ejecutable para Windows' --notes 'Descarga el ZIP, extraelo y ejecuta NEXUS.WinForms.exe. No necesitas abrir Visual Studio.' --latest --repo $env:GITHUB_REPOSITORY
+              gh release create $tag $zipPath $installerPath --title 'NEXUS ejecutable para Windows' --notes 'Para instalar, descarga y ejecuta NEXUS_Instalador.exe. El ZIP portable también está disponible. No necesitas abrir Visual Studio.' --latest --repo $env:GITHUB_REPOSITORY
           }
 
           if ($LASTEXITCODE -ne 0) {
-              throw 'No se pudo publicar el ZIP ejecutable en GitHub Releases.'
+              throw 'No se pudo publicar el instalador y el ZIP en GitHub Releases.'
           }
