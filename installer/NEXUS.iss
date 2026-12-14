@@ -4,6 +4,7 @@
 [Setup]
 AppId={{E8456731-A10D-4C2C-8BA5-927D59D72420}
 AppName={#AppName}
+AppVersion=2.0.0
 AppPublisher=NEXUS
 DefaultDirName={localappdata}\Programs\NEXUS
 DefaultGroupName=NEXUS
