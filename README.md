@@ -110,12 +110,19 @@ GitHub Actions restaura paquetes, compila los proyectos y ejecuta pruebas de las
 
 ## Documentación
 
-- [Diseño del videojuego](docs/diseno-del-juego.md)
+Documentos de diseño y evolución solicitados para esta tarea:
+
+- [Diseño del videojuego y wireframes](docs/diseno-del-juego.md)
+- [Arquitectura actual de H3](docs/arquitectura-actual.md)
+- [Arquitectura técnica propuesta](docs/arquitectura-propuesta.md)
+- [Modelo de datos y persistencia SQL Server](docs/modelo-de-datos-propuesto.md)
+- [Análisis técnico y fuentes](docs/analisis-tecnico.md)
+- [Diagramas y evidencias de diseño](docs/evidencias/README.md)
+
+Otros documentos del proyecto:
+
 - [Campaña de acción: Ruta del Faro](docs/aventura-cinematica.md)
 - [Estado de implementación](docs/estado-implementacion.md)
-- [Arquitectura](docs/arquitectura-propuesta.md)
-- [Modelo de datos SQL Server](docs/modelo-de-datos-propuestos.md)
-- [Modelo de datos solicitado para H4](docs/modelo-de-datos-propuesto.md)
 - [Guía para clonar y ejecutar](docs/guia-clonado-y-ejecucion.md)
 - [Operación IRIS entre consolas](docs/iris-operacion.md)
 - [Preparando NEXUS para POO](docs/preparando-nexus-para-poo.md)
