@@ -1,4 +1,5 @@
 using System.Text.Json;
+using NexusJuegoForms.Data;
 using NexusJuegoForms.Models;
 using NexusJuegoForms.Services;
 
@@ -8,7 +9,7 @@ internal static class Program
 {
     private static int pruebasEjecutadas;
 
-    private static void Main()
+    private static async Task Main()
     {
         Ejecutar("No permite saltar sectores", ProbarMovimientoNoVecino);
         Ejecutar("No consume energía si no alcanza", ProbarEnergiaInsuficiente);
@@ -21,7 +22,9 @@ internal static class Program
         Ejecutar("Normaliza un progreso de aventura dañado", ProbarNormalizacionAventura);
         Ejecutar("El inventario consume celdas y protege muestras", ProbarInventario);
         Ejecutar("No permite avanzar una misión incompleta", ProbarAvanceMision);
+        Ejecutar("Guardado local conserva la partida completa y separa ranuras", ProbarGuardadoLocalCompleto);
         Ejecutar("Migra un guardado del prototipo anterior", ProbarMigracion);
+        await ProbarSqlServerSiConfiguradoAsync();
 
         Console.WriteLine();
         Console.WriteLine($"Resultado: {pruebasEjecutadas} pruebas correctas.");
@@ -263,6 +266,167 @@ internal static class Program
             "Debe avanzar cuando la misión está completada.");
         Verificar(juego.Partida.IndiceMisionActual == 1,
             "El índice de campaña debe avanzar exactamente una posición.");
+    }
+
+    private static void ProbarGuardadoLocalCompleto()
+    {
+        string carpetaTemporal = Path.Combine(
+            Path.GetTempPath(), "NEXUS-QA-" + Guid.NewGuid().ToString("N"));
+
+        Directory.CreateDirectory(carpetaTemporal);
+
+        try
+        {
+            JuegoService juego = CrearJuego("Beta", 73);
+            juego.Partida.NumeroRanura = 1;
+            juego.Cadete.Estabilidad = 64;
+            juego.Cadete.NucleoInestable = true;
+            juego.Partida.ProgresoBeta.Posicion = 5;
+            juego.Partida.ProgresoBeta.ZonasVisitadas[5] = true;
+            juego.Partida.ProgresoBeta.ZonasExploradas[5] = true;
+            juego.Partida.ProgresoAventura.PrologoCompletado = true;
+            juego.Partida.ProgresoAventura.Distancia = 2300;
+            juego.Partida.ProgresoAventura.Vidas = 4;
+            juego.Partida.ProgresoAventura.Puntuacion = 840;
+            juego.Cadete.AgregarObjeto("Celda de energía", "Recarga de prueba.");
+            juego.Cadete.AgregarObjeto("Muestra de anomalía", "Muestra de prueba.");
+
+            GuardadoLocal.Guardar(juego.Partida, carpetaTemporal);
+
+            Verificar(GuardadoLocal.ExistePartida(1, carpetaTemporal),
+                "El archivo de la ranura 1 debe existir después de guardar.");
+
+            Partida? recuperada = GuardadoLocal.Cargar(1, carpetaTemporal);
+            Verificar(recuperada != null, "Debe recuperar la ranura guardada.");
+
+            Verificar(recuperada!.Cadete.Nombre == juego.Cadete.Nombre,
+                "Debe conservar el nombre del cadete.");
+            Verificar(recuperada.Cadete.Energia == 73,
+                "Debe conservar la energía del cadete.");
+            Verificar(recuperada.Cadete.Estabilidad == 64,
+                "Debe conservar la estabilidad.");
+            Verificar(recuperada.Cadete.NucleoInestable,
+                "Debe conservar el estado del núcleo.");
+            Verificar(recuperada.Cadete.RealidadActual == "Beta",
+                "Debe conservar la realidad actual.");
+            Verificar(recuperada.ProgresoBeta.Posicion == 5,
+                "Debe conservar la posición del mapa Beta.");
+            Verificar(recuperada.ProgresoAventura.PrologoCompletado,
+                "Debe conservar el prólogo de Ruta del Faro.");
+            Verificar(recuperada.ProgresoAventura.Distancia == 2300,
+                "Debe conservar la distancia de la aventura.");
+            Verificar(recuperada.ProgresoAventura.Vidas == 4,
+                "Debe conservar las vidas de la aventura.");
+            Verificar(recuperada.ProgresoAventura.Puntuacion == 840,
+                "Debe conservar la puntuación de la aventura.");
+            Verificar(recuperada.Cadete.Inventario.Count == 2,
+                "Debe conservar los objetos del inventario.");
+
+            Partida segunda = new()
+            {
+                NumeroRanura = 2,
+                Cadete = new Explorador
+                {
+                    Nombre = "Segundo cadete",
+                    RealidadActual = "Alfa",
+                    Energia = 41
+                },
+                Misiones = CampanaService.CrearCampana()
+            };
+            GuardadoLocal.Guardar(segunda, carpetaTemporal);
+
+            Partida? ranuraDos = GuardadoLocal.Cargar(2, carpetaTemporal);
+            Verificar(ranuraDos?.Cadete.Nombre == "Segundo cadete",
+                "La ranura 2 debe contener su propia partida.");
+            Verificar(GuardadoLocal.Cargar(1, carpetaTemporal)?.Cadete.Nombre == juego.Cadete.Nombre,
+                "Guardar la ranura 2 no debe sobrescribir la ranura 1.");
+
+            Verificar(GuardadoLocal.Eliminar(1, carpetaTemporal),
+                "Debe poder eliminar la ranura 1.");
+            Verificar(!GuardadoLocal.ExistePartida(1, carpetaTemporal),
+                "La ranura 1 debe quedar vacía tras eliminarla.");
+            Verificar(GuardadoLocal.ExistePartida(2, carpetaTemporal),
+                "Eliminar la ranura 1 no debe borrar la ranura 2.");
+
+            bool rechazoRanuraInvalida = false;
+            try
+            {
+                GuardadoLocal.ExistePartida(4, carpetaTemporal);
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                rechazoRanuraInvalida = true;
+            }
+            Verificar(rechazoRanuraInvalida, "Debe rechazar números de ranura fuera del rango 1–3.");
+        }
+        finally
+        {
+            if (Directory.Exists(carpetaTemporal))
+                Directory.Delete(carpetaTemporal, recursive: true);
+        }
+    }
+
+    private static async Task ProbarSqlServerSiConfiguradoAsync()
+    {
+        if (!SqlServerRepository.EstaConfigurado)
+        {
+            Console.WriteLine("[SKIP] SQL Server: define NEXUS_SQLSERVER_CONNECTION para ejecutar la prueba de integración.");
+            return;
+        }
+
+        string nombre = "QA-" + Guid.NewGuid().ToString("N")[..16];
+        SqlServerRepository repositorio = new();
+        bool creada = false;
+
+        try
+        {
+            await repositorio.ProbarConexionAsync();
+
+            Partida partida = new()
+            {
+                NumeroRanura = 1,
+                Cadete = new Explorador
+                {
+                    Nombre = nombre,
+                    RealidadActual = "Beta",
+                    Energia = 61,
+                    Estabilidad = 79,
+                    NivelAcceso = 3
+                },
+                Misiones = CampanaService.CrearCampana()
+            };
+            partida.ProgresoAventura.PrologoCompletado = true;
+            partida.ProgresoAventura.Distancia = 1750;
+            partida.ProgresoAventura.Puntuacion = 510;
+            partida.Cadete.AgregarObjeto("Fragmento del Faro", "Objeto de QA.");
+
+            await repositorio.GuardarAsync(partida);
+            creada = true;
+
+            Partida? recuperada = await repositorio.CargarAsync(nombre, 1);
+            Verificar(recuperada != null, "SQL Server debe recuperar la partida guardada.");
+            Verificar(recuperada!.Cadete.Nombre == nombre, "SQL debe conservar el explorador.");
+            Verificar(recuperada.Cadete.Energia == 61, "SQL debe conservar la energía.");
+            Verificar(recuperada.ProgresoAventura.Distancia == 1750,
+                "SQL debe conservar el progreso de Ruta del Faro.");
+            Verificar(recuperada.Cadete.Inventario.Any(x => x.Nombre == "Fragmento del Faro"),
+                "SQL debe conservar el inventario.");
+
+            string? resumen = await repositorio.ObtenerResumenAsync(nombre, 1);
+            Verificar(!string.IsNullOrWhiteSpace(resumen) && resumen.Contains(nombre),
+                "SQL debe devolver el resumen de la ranura.");
+
+            Console.WriteLine("[OK] SQL Server: conexión, guardar, cargar y consultar resumen.");
+            pruebasEjecutadas++;
+        }
+        finally
+        {
+            if (creada)
+            {
+                bool eliminada = await repositorio.EliminarAsync(nombre, 1);
+                Verificar(eliminada, "La prueba SQL debe limpiar su partida temporal.");
+            }
+        }
     }
 
     private static void ProbarMigracion()
