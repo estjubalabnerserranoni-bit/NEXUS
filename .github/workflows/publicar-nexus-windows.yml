@@ -116,37 +116,6 @@ jobs:
               throw 'No se genero artifacts/NEXUS_Instalador.exe.'
           }
 
-      - name: Preparar carpeta Instalador de GitHub
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path Instalador | Out-Null
-          Copy-Item artifacts/NEXUS_Instalador.exe Instalador/NEXUS_Instalador.exe -Force
-          Copy-Item artifacts/NEXUS.ico Instalador/NEXUS.ico -Force
-          Copy-Item artifacts/NEXUS-Windows-x64.zip Instalador/Payload.zip -Force
-          @'
-          NEXUS - INSTALADOR PARA WINDOWS
-          Ejecuta NEXUS_Instalador.exe para instalar el videojuego y crear accesos directos.
-          Si Payload.zip esta junto al instalador, puede instalar sin descargarlo de nuevo.
-          Si abriste solo el EXE, el instalador descarga el paquete desde los lanzamientos publicos de GitHub.
-          El codigo fuente del instalador esta en NexusSetup.cs.
-          Compatible con Windows x64. No requiere Visual Studio ni instalar .NET 10.
-          '@ | Set-Content Instalador/LEEME.txt -Encoding utf8
-
-          git add -- Instalador/NEXUS_Instalador.exe Instalador/NEXUS.ico Instalador/Payload.zip Instalador/LEEME.txt
-          git diff --cached --quiet
-          if ($LASTEXITCODE -ne 0) {
-              git config user.name 'github-actions[bot]'
-              git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-              git commit -m 'Add NEXUS installer and downloadable payload'
-              if ($LASTEXITCODE -ne 0) {
-                  throw 'No se pudo guardar la carpeta Instalador en el repositorio.'
-              }
-              git push origin HEAD:main
-              if ($LASTEXITCODE -ne 0) {
-                  throw 'No se pudo publicar la carpeta Instalador en GitHub.'
-              }
-          }
-
       - name: Publicar ZIP portable para respaldo
         uses: actions/upload-artifact@v4
         with:
@@ -160,7 +129,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $tag = 'ejecutable-portable'
+          $tag = 'nexus-rc2-2026.12.14'
           $zipPath = 'artifacts/NEXUS-Windows-x64.zip'
           $installerPath = 'artifacts/NEXUS_Instalador.exe'
 
@@ -169,7 +138,7 @@ jobs:
               gh release upload $tag $zipPath $installerPath --clobber --repo $env:GITHUB_REPOSITORY
           }
           else {
-              gh release create $tag $zipPath $installerPath --title 'NEXUS ejecutable para Windows' --notes 'Descarga NEXUS_Instalador.exe y ejecútalo. Si el archivo se descarga solo, obtiene Payload.zip desde el lanzamiento y luego instala NEXUS. No necesitas abrir Visual Studio.' --latest --repo $env:GITHUB_REPOSITORY
+              gh release create $tag $zipPath $installerPath --title 'NEXUS RC2 - 14 diciembre 2026' --notes 'Release Candidate 2 para pruebas externas del Bootcamp From Code to Market. Descarga NEXUS_Instalador.exe para instalar, o NEXUS-Windows-x64.zip para ejecutar la versión portable. Revisa docs/qa/README.md y docs/guia-clonado-y-ejecucion.md. Esta versión no se declara comercial ni sustituye la validación manual del equipo.' --prerelease --repo $env:GITHUB_REPOSITORY
           }
 
           if ($LASTEXITCODE -ne 0) {
