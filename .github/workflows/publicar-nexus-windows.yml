@@ -90,7 +90,25 @@ jobs:
               throw "No se encontro el compilador C# de .NET Framework: $compiler"
           }
 
-          & $compiler /nologo /target:winexe /platform:x64 /optimize+ /out:artifacts/NEXUS_Instalador.exe /win32icon:artifacts/NEXUS.ico /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll Instalador/NexusSetup.cs
+          $source = Join-Path $env:GITHUB_WORKSPACE 'Instalador\\NexusSetup.cs'
+          $icon = Join-Path $env:GITHUB_WORKSPACE 'artifacts\\NEXUS.ico'
+          $output = Join-Path $env:GITHUB_WORKSPACE 'artifacts\\NEXUS_Instalador.exe'
+          $arguments = @(
+              '/nologo'
+              '/target:winexe'
+              '/platform:x64'
+              '/optimize+'
+              "/out:$output"
+              "/win32icon:$icon"
+              '/reference:System.dll'
+              '/reference:System.Core.dll'
+              '/reference:System.Drawing.dll'
+              '/reference:System.Windows.Forms.dll'
+              '/reference:System.IO.Compression.dll'
+              '/reference:System.IO.Compression.FileSystem.dll'
+              $source
+          )
+          & $compiler @arguments
           if ($LASTEXITCODE -ne 0) {
               throw "No se pudo compilar el instalador C#: codigo $LASTEXITCODE."
           }
