@@ -133,11 +133,17 @@ Otros documentos del proyecto:
 - [Registro de uso de IA](docs/uso-de-IA.md)
 - [Concepto isométrico 4K en SVG](docs/evidencias/mapa-isometrico-concepto.svg) (diseño, no captura de ejecución)
 
-## Instalador para Windows
+## Version candidata RC2 para Windows
 
-En la pestaña **Code**, abre la carpeta [Instalador](Instalador/). Allí están el archivo **NEXUS_Instalador.exe**, el código fuente `NexusSetup.cs`, el icono y `Payload.zip`.
+Los ejecutables se publican en **GitHub Releases**, no dentro del árbol de código fuente. Descarga la entrega candidata aquí:
 
-También puedes descargar el [instalador desde Releases](https://github.com/estjubalabnerserranoni-bit/NEXUS/releases/latest/download/NEXUS_Instalador.exe). Si descargas solo el EXE, al ejecutarlo obtiene el paquete del juego desde GitHub; si `Payload.zip` está junto al EXE, utiliza ese archivo. Instala NEXUS para tu usuario, crea accesos directos y abre el juego. No necesitas Visual Studio ni instalar .NET 10 por separado; SQL Server es opcional y el guardado local está disponible.
+- [NEXUS RC2 - instalador para Windows](https://github.com/estjubalabnerserranoni-bit/NEXUS/releases/tag/nexus-rc2-2026.12.14)
+- `NEXUS_Instalador.exe`: instala el juego y crea accesos directos.
+- `NEXUS-Windows-x64.zip`: versión portable autocontenida.
+
+La entrega se genera desde GitHub Actions después de restaurar, compilar y ejecutar las pruebas automatizadas. El instalador C# está en `Instalador/NexusSetup.cs`; el icono y los paquetes se generan durante la publicación. No es necesario clonar un ZIP de 54 MB dentro del repositorio para acceder a los ejecutables.
+
+Para probar desde el código fuente, sigue [Guía para clonar y ejecutar](docs/guia-clonado-y-ejecucion.md).
 
 ## Alcance actual
 
