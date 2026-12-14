@@ -17,6 +17,10 @@ internal static class Program
         Ejecutar("La campaña tiene cinco misiones", ProbarCampana);
         Ejecutar("No consume recursos antes de su misión", ProbarRecursoReservado);
         Ejecutar("La purga completa la misión de ruptura", ProbarPurgaMision);
+        Ejecutar("Conserva el progreso de Ruta del Faro al serializar", ProbarProgresoAventuraSerializado);
+        Ejecutar("Normaliza un progreso de aventura dañado", ProbarNormalizacionAventura);
+        Ejecutar("El inventario consume celdas y protege muestras", ProbarInventario);
+        Ejecutar("No permite avanzar una misión incompleta", ProbarAvanceMision);
         Ejecutar("Migra un guardado del prototipo anterior", ProbarMigracion);
 
         Console.WriteLine();
@@ -161,6 +165,104 @@ internal static class Program
         Verificar(mision.PurgaRealizada, "La misión debe registrar la purga.");
         Verificar(mision.Completada, "La misión debe completarse al cumplir los demás objetivos y purgar.");
         Verificar(juego.Cadete.NivelAcceso == 2, "La recompensa debe aumentar el nivel de acceso.");
+    }
+
+    private static void ProbarProgresoAventuraSerializado()
+    {
+        JuegoService juego = CrearJuego();
+        ProgresoAventura original = juego.Partida.ProgresoAventura;
+        original.PrologoCompletado = true;
+        original.InterludioCompletado = true;
+        original.PresentacionJefeVista = true;
+        original.Distancia = 4180;
+        original.PuntoControl = 2;
+        original.Vidas = 3;
+        original.Puntuacion = 1250;
+        original.EnemigosDerrotados = 7;
+        original.Caidas = 1;
+        original.EnergiaJefe = 18;
+
+        string json = JsonSerializer.Serialize(juego.Partida);
+        Partida? copia = JsonSerializer.Deserialize<Partida>(json);
+        Verificar(copia != null, "No se pudo reconstruir la partida serializada.");
+        copia!.Normalizar();
+
+        ProgresoAventura guardado = copia.ProgresoAventura;
+        Verificar(guardado.PrologoCompletado, "Se perdió el estado del prólogo.");
+        Verificar(guardado.InterludioCompletado, "Se perdió el estado del interludio.");
+        Verificar(guardado.PresentacionJefeVista, "Se perdió la presentación del jefe.");
+        Verificar(guardado.Distancia == 4180, "No conservó la distancia de la aventura.");
+        Verificar(guardado.PuntoControl == 2, "No conservó el punto de control.");
+        Verificar(guardado.Vidas == 3, "No conservó las vidas.");
+        Verificar(guardado.Puntuacion == 1250, "No conservó la puntuación.");
+        Verificar(guardado.EnemigosDerrotados == 7, "No conservó los enemigos derrotados.");
+        Verificar(guardado.EnergiaJefe == 18, "No conservó la energía del jefe.");
+    }
+
+    private static void ProbarNormalizacionAventura()
+    {
+        ProgresoAventura progreso = new()
+        {
+            Distancia = 9000,
+            PuntoControl = 9,
+            Vidas = 0,
+            Puntuacion = -50,
+            EnemigosDerrotados = -3,
+            Caidas = -2,
+            EnergiaJefe = 90,
+            FinalCompletado = true,
+            JefeDerrotado = false
+        };
+
+        progreso.Normalizar();
+
+        Verificar(progreso.Distancia == 6200, "La distancia debe limitarse al final del mundo.");
+        Verificar(progreso.PuntoControl == 3, "El punto de control debe limitarse a 3.");
+        Verificar(progreso.Vidas == 1, "Las vidas deben quedar dentro del rango permitido.");
+        Verificar(progreso.Puntuacion == 0, "La puntuación no puede ser negativa.");
+        Verificar(progreso.EnemigosDerrotados == 0, "El contador de enemigos no puede ser negativo.");
+        Verificar(progreso.Caidas == 0, "El contador de caídas no puede ser negativo.");
+        Verificar(progreso.JefeDerrotado, "Completar el final debe marcar al jefe como derrotado.");
+        Verificar(progreso.EnergiaJefe == 0, "Un jefe derrotado debe tener energía cero.");
+    }
+
+    private static void ProbarInventario()
+    {
+        Explorador explorador = new()
+        {
+            Nombre = "Cadete QA",
+            Energia = 80
+        };
+        explorador.AgregarObjeto("Celda de energía", "Recupera energía.");
+        explorador.AgregarObjeto("Muestra de anomalía", "Material de investigación.");
+
+        bool muestraUsada = explorador.UsarObjeto("Muestra de anomalía", out _);
+        Verificar(!muestraUsada, "Una muestra de anomalía no debe consumirse como energía.");
+
+        bool celdaUsada = explorador.UsarObjeto("Celda de energía", out _);
+        Verificar(celdaUsada, "La celda debe poder utilizarse.");
+        Verificar(explorador.Energia == 100, "La energía no debe superar 100.");
+        Verificar(explorador.Inventario.Single(x => x.Nombre == "Celda de energía").Cantidad == 0,
+            "La celda utilizada debe descontarse del inventario.");
+        Verificar(explorador.Inventario.Single(x => x.Nombre == "Muestra de anomalía").Cantidad == 1,
+            "La muestra debe permanecer en el inventario.");
+
+        bool segundaCelda = explorador.UsarObjeto("Celda de energía", out _);
+        Verificar(!segundaCelda, "No debe utilizar una celda que ya no existe.");
+    }
+
+    private static void ProbarAvanceMision()
+    {
+        JuegoService juego = CrearJuego();
+
+        Verificar(!juego.Partida.AvanzarMision(),
+            "No debe avanzar si la misión actual no está completada.");
+
+        juego.Partida.MisionActual.Completada = true;
+        Verificar(juego.Partida.AvanzarMision(),
+            "Debe avanzar cuando la misión está completada.");
+        Verificar(juego.Partida.IndiceMisionActual == 1,
+            "El índice de campaña debe avanzar exactamente una posición.");
     }
 
     private static void ProbarMigracion()
