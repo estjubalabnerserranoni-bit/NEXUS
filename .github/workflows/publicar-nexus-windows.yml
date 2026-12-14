@@ -7,7 +7,8 @@ on:
     paths:
       - "NEXUS.Core/**"
       - "NEXUS.WinForms/**"
-      - "installer/**"
+      - "Instalador/NexusSetup.cs"
+      - "Instalador/CrearIcono.ps1"
       - "global.json"
       - ".github/workflows/publicar-nexus-windows.yml"
 
@@ -46,7 +47,7 @@ jobs:
           Ejecuta CrearAccesoDirecto.bat para agregar un acceso directo NEXUS al escritorio.
           '@ | Set-Content artifacts/NEXUS-win-x64/LEEME.txt -Encoding utf8
 
-      - name: Incluir creador de acceso directo
+      - name: Incluir creador de acceso directo portable
         shell: pwsh
         run: |
           @'
@@ -77,27 +78,55 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path 'artifacts/NEXUS-win-x64/*' -DestinationPath 'artifacts/NEXUS-Windows-x64.zip' -CompressionLevel Optimal -Force
 
-      - name: Instalar Inno Setup
+      - name: Crear icono del instalador
+        shell: pwsh
+        run: pwsh -NoProfile -File Instalador/CrearIcono.ps1 -OutputPath artifacts/NEXUS.ico
+
+      - name: Compilar instalador C# ligero
         shell: pwsh
         run: |
-          choco install innosetup --yes --no-progress
-          if ($LASTEXITCODE -ne 0) {
-              throw 'No se pudo instalar Inno Setup.'
+          $compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+          if (-not (Test-Path -LiteralPath $compiler)) {
+              throw "No se encontro el compilador C# de .NET Framework: $compiler"
           }
 
-      - name: Compilar instalador NEXUS
-        shell: pwsh
-        run: |
-          $compiler = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Inno Setup 6\ISCC.exe'
-          if (-not (Test-Path -LiteralPath $compiler)) {
-              throw "No se encontro el compilador de Inno Setup: $compiler"
-          }
-          & $compiler 'installer/NEXUS.iss'
+          & $compiler /nologo /target:winexe /platform:x64 /optimize+ /out:artifacts/NEXUS_Instalador.exe /win32icon:artifacts/NEXUS.ico /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.IO.Compression.dll /reference:System.IO.Compression.FileSystem.dll Instalador/NexusSetup.cs
           if ($LASTEXITCODE -ne 0) {
-              throw "ISCC termino con codigo $LASTEXITCODE."
+              throw "No se pudo compilar el instalador C#: codigo $LASTEXITCODE."
           }
           if (-not (Test-Path -LiteralPath 'artifacts/NEXUS_Instalador.exe')) {
               throw 'No se genero artifacts/NEXUS_Instalador.exe.'
+          }
+
+      - name: Preparar carpeta Instalador de GitHub
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path Instalador | Out-Null
+          Copy-Item artifacts/NEXUS_Instalador.exe Instalador/NEXUS_Instalador.exe -Force
+          Copy-Item artifacts/NEXUS.ico Instalador/NEXUS.ico -Force
+          Copy-Item artifacts/NEXUS-Windows-x64.zip Instalador/Payload.zip -Force
+          @'
+          NEXUS - INSTALADOR PARA WINDOWS
+          Ejecuta NEXUS_Instalador.exe para instalar el videojuego y crear accesos directos.
+          Si Payload.zip esta junto al instalador, puede instalar sin descargarlo de nuevo.
+          Si abriste solo el EXE, el instalador descarga el paquete desde los lanzamientos publicos de GitHub.
+          El codigo fuente del instalador esta en NexusSetup.cs.
+          Compatible con Windows x64. No requiere Visual Studio ni instalar .NET 10.
+          '@ | Set-Content Instalador/LEEME.txt -Encoding utf8
+
+          git add -- Instalador/NEXUS_Instalador.exe Instalador/NEXUS.ico Instalador/Payload.zip Instalador/LEEME.txt
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+              git config user.name 'github-actions[bot]'
+              git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+              git commit -m 'Add NEXUS installer and downloadable payload'
+              if ($LASTEXITCODE -ne 0) {
+                  throw 'No se pudo guardar la carpeta Instalador en el repositorio.'
+              }
+              git push origin HEAD:main
+              if ($LASTEXITCODE -ne 0) {
+                  throw 'No se pudo publicar la carpeta Instalador en GitHub.'
+              }
           }
 
       - name: Publicar ZIP portable para respaldo
@@ -122,9 +151,9 @@ jobs:
               gh release upload $tag $zipPath $installerPath --clobber --repo $env:GITHUB_REPOSITORY
           }
           else {
-              gh release create $tag $zipPath $installerPath --title 'NEXUS ejecutable para Windows' --notes 'Para instalar, descarga y ejecuta NEXUS_Instalador.exe. El ZIP portable también está disponible. No necesitas abrir Visual Studio.' --latest --repo $env:GITHUB_REPOSITORY
+              gh release create $tag $zipPath $installerPath --title 'NEXUS ejecutable para Windows' --notes 'Descarga NEXUS_Instalador.exe y ejecútalo. Si el archivo se descarga solo, obtiene Payload.zip desde el lanzamiento y luego instala NEXUS. No necesitas abrir Visual Studio.' --latest --repo $env:GITHUB_REPOSITORY
           }
 
           if ($LASTEXITCODE -ne 0) {
-              throw 'No se pudo publicar el instalador y el ZIP en GitHub Releases.'
+              throw 'No se pudo publicar el instalador C# y el ZIP en GitHub Releases.'
           }
