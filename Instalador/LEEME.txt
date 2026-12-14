@@ -1,0 +1,6 @@
+NEXUS - INSTALADOR PARA WINDOWS
+Ejecuta NEXUS_Instalador.exe para instalar el videojuego y crear accesos directos.
+Si Payload.zip esta junto al instalador, puede instalar sin descargarlo de nuevo.
+Si abriste solo el EXE, el instalador descarga el paquete desde los lanzamientos publicos de GitHub.
+El codigo fuente del instalador esta en NexusSetup.cs.
+Compatible con Windows x64. No requiere Visual Studio ni instalar .NET 10.
