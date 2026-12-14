@@ -128,7 +128,9 @@ GitHub Actions restaura paquetes, compila los proyectos y ejecuta pruebas de las
 
 ## Instalador para Windows
 
-Descarga [NEXUS_Instalador.exe](https://github.com/estjubalabnerserranoni-bit/NEXUS/releases/latest/download/NEXUS_Instalador.exe) desde **Releases**. Ejecútalo y sigue los pasos; instala NEXUS para tu usuario y ofrece crear un acceso directo en el escritorio. El instalador incluye el runtime de .NET 10, por lo que no necesitas abrir Visual Studio ni instalar .NET por separado. SQL Server es opcional; el guardado local está disponible.
+En la pestaña **Code**, abre la carpeta [Instalador](Instalador/). Allí están el archivo **NEXUS_Instalador.exe**, el código fuente `NexusSetup.cs`, el icono y `Payload.zip`.
+
+También puedes descargar el [instalador desde Releases](https://github.com/estjubalabnerserranoni-bit/NEXUS/releases/latest/download/NEXUS_Instalador.exe). Si descargas solo el EXE, al ejecutarlo obtiene el paquete del juego desde GitHub; si `Payload.zip` está junto al EXE, utiliza ese archivo. Instala NEXUS para tu usuario, crea accesos directos y abre el juego. No necesitas Visual Studio ni instalar .NET 10 por separado; SQL Server es opcional y el guardado local está disponible.
 
 ## Alcance actual
 
