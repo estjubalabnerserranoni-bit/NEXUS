@@ -16,10 +16,11 @@ public static class GuardadoLocal
         PropertyNameCaseInsensitive = true
     };
 
-    private static string ObtenerRuta(int ranura)
+    private static string ObtenerRuta(int ranura, string? carpetaAlternativa = null)
     {
         ValidarRanura(ranura);
-        return Path.Combine(Carpeta, $"partida-{ranura}.json");
+        string carpeta = string.IsNullOrWhiteSpace(carpetaAlternativa) ? Carpeta : carpetaAlternativa;
+        return Path.Combine(carpeta, $"partida-{ranura}.json");
     }
 
     private static void ValidarRanura(int ranura)
@@ -28,11 +29,12 @@ public static class GuardadoLocal
             throw new ArgumentOutOfRangeException(nameof(ranura), "La ranura debe estar entre 1 y 3.");
     }
 
-    public static bool ExistePartida(int ranura) => File.Exists(ObtenerRuta(ranura));
+    public static bool ExistePartida(int ranura, string? carpetaAlternativa = null) =>
+        File.Exists(ObtenerRuta(ranura, carpetaAlternativa));
 
-    public static bool Eliminar(int ranura)
+    public static bool Eliminar(int ranura, string? carpetaAlternativa = null)
     {
-        string ruta = ObtenerRuta(ranura);
+        string ruta = ObtenerRuta(ranura, carpetaAlternativa);
         if (!File.Exists(ruta))
             return false;
 
@@ -40,11 +42,11 @@ public static class GuardadoLocal
         return true;
     }
 
-    public static void Guardar(Partida partida)
+    public static void Guardar(Partida partida, string? carpetaAlternativa = null)
     {
         ArgumentNullException.ThrowIfNull(partida);
-        string ruta = ObtenerRuta(partida.NumeroRanura);
-        Directory.CreateDirectory(Carpeta);
+        string ruta = ObtenerRuta(partida.NumeroRanura, carpetaAlternativa);
+        Directory.CreateDirectory(Path.GetDirectoryName(ruta)!);
 
         string temporal = ruta + ".tmp";
         string contenido = JsonSerializer.Serialize(partida, Opciones);
@@ -53,9 +55,9 @@ public static class GuardadoLocal
         File.Move(temporal, ruta, true);
     }
 
-    public static Partida? Cargar(int ranura)
+    public static Partida? Cargar(int ranura, string? carpetaAlternativa = null)
     {
-        string ruta = ObtenerRuta(ranura);
+        string ruta = ObtenerRuta(ranura, carpetaAlternativa);
         if (!File.Exists(ruta))
             return null;
 
@@ -80,9 +82,9 @@ public static class GuardadoLocal
         return partida;
     }
 
-    public static string ObtenerDescripcionRanura(int ranura)
+    public static string ObtenerDescripcionRanura(int ranura, string? carpetaAlternativa = null)
     {
-        Partida? partida = Cargar(ranura);
+        Partida? partida = Cargar(ranura, carpetaAlternativa);
 
         if (partida == null)
             return $"Ranura {ranura} — Vacía";
