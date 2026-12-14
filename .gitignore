@@ -1,3 +1,4 @@
+
 # Visual Studio
 .vs/
 *.user
@@ -8,8 +9,6 @@
 # Compilación de .NET
 bin/
 obj/
-/.dotnet-cli-home/
-/.nuget-cache/
 [Bb]uild/
 [Dd]ebug/
 [Rr]elease/
@@ -32,7 +31,13 @@ secrets.json
 *.bak
 *.bacpac
 
+# Entregables binarios: publicar en GitHub Releases, no en el código fuente
+Instalador/NEXUS_Instalador.exe
+Instalador/NEXUS.ico
+Instalador/Payload.zip
+artifacts/
+NEXUS-Windows-x64.zip
+
 # Sistema operativo
 .DS_Store
 Thumbs.db
-
