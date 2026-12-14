@@ -1,6 +1,19 @@
 NEXUS - INSTALADOR PARA WINDOWS
-Ejecuta NEXUS_Instalador.exe para instalar el videojuego y crear accesos directos.
-Si Payload.zip esta junto al instalador, puede instalar sin descargarlo de nuevo.
-Si abriste solo el EXE, el instalador descarga el paquete desde los lanzamientos publicos de GitHub.
+
+Los binarios no se guardan en esta carpeta del codigo fuente.
+Descarga la version candidata desde GitHub Releases:
+
+https://github.com/estjubalabnerserranoni-bit/NEXUS/releases/tag/nexus-rc2-2026.12.14
+
+Archivos de entrega:
+- NEXUS_Instalador.exe: instalador para Windows x64.
+- NEXUS-Windows-x64.zip: version portable autocontenida.
+
+Para desarrollar o compilar desde el codigo:
+1. Clona el repositorio.
+2. Abre NEXUS.sln con Visual Studio 2026 (18.0+) y SDK .NET 10.
+3. Establece NEXUS.WinForms como proyecto de inicio.
+4. Ejecuta F5.
+
 El codigo fuente del instalador esta en NexusSetup.cs.
-Compatible con Windows x64. No requiere Visual Studio ni instalar .NET 10.
+SQL Server es opcional; el guardado local JSON esta disponible.
